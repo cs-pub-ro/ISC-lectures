@@ -1,0 +1,18 @@
+services:
+  php:
+    build: ./php
+    image: isc-web-demo-php:latest
+    ports:
+      - "127.0.0.1:8082:80"
+    init: true
+    mem_limit: 256m
+    pids_limit: 200
+
+  cgi:
+    build: ./cgi
+    image: isc-web-demo-cgi:latest
+    ports:
+      - "127.0.0.1:8083:8000"
+    init: true
+    mem_limit: 128m
+    pids_limit: 100

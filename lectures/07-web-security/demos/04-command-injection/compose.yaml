@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    image: isc-web-demo-cmdi:latest
+    ports:
+      - "127.0.0.1:8084:80"
+    init: true
+    mem_limit: 256m
+    pids_limit: 200

@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    image: isc-web-demo-sqli:latest
+    ports:
+      - "127.0.0.1:8085:8000"
+    init: true
+    mem_limit: 256m
+    pids_limit: 200

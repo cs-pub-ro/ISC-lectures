@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ISC — HTTP basics</title>
+</head>
+<body>
+  <h1>HTTP basics</h1>
+
+  <p>Open DevTools &rarr; Network, then try:</p>
+
+  <ul>
+    <li><a href="/index.html?name=Alice&amp;token=secret">GET with a query string</a></li>
+    <li><a href="/missing">404 page</a></li>
+  </ul>
+
+  <form action="/login" method="post">
+    <p>
+      <label>User <input name="user" value="alice"></label>
+    </p>
+    <p>
+      <label>Pass <input name="pass" type="password" value="s3cret"></label>
+    </p>
+    <p>
+      <button type="submit">POST form</button>
+    </p>
+  </form>
+
+  <p>
+    Then run <code>make logs</code> in the demo directory: the GET query string
+    is in the access log, the POST body is not.
+  </p>
+</body>
+</html>

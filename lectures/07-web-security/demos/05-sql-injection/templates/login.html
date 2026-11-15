@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}ISC — login{% endblock %}
+{% block heading %}Login{% endblock %}
+{% block content %}
+<form method="post" action="/login">
+  <p><label>User<br><input name="username" value="{{ username }}" size="60"></label></p>
+  <p><label>Password<br><input name="password" value="{{ password }}" size="60"></label></p>
+  <p><button type="submit">Log in</button></p>
+</form>
+
+{% if query %}
+  <p><strong>Query sent to SQLite:</strong></p>
+  <pre>{{ query }}</pre>
+{% endif %}
+
+{% if error %}
+  <p class="error"><strong>Database error:</strong> {{ error }}</p>
+{% elif result %}
+  <p class="ok"><strong>Logged in as {{ result[1] }}</strong> — role: <code>{{ result[2] }}</code></p>
+  <table>
+    <tr><th>id</th><th>username</th><th>role</th></tr>
+    <tr><td>{{ result[0] }}</td><td>{{ result[1] }}</td><td>{{ result[2] }}</td></tr>
+  </table>
+{% elif query %}
+  <p><strong>Invalid credentials.</strong></p>
+{% endif %}
+{% endblock %}

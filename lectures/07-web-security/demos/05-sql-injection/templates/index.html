@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}ISC — SQL injection demo{% endblock %}
+{% block heading %}SQL injection demo{% endblock %}
+{% block content %}
+<p>Two intentionally vulnerable endpoints:</p>
+<ul>
+  <li><a href="/login"><code>/login</code></a> — POST login form. SQL errors are shown on the page (error-based).</li>
+  <li><a href="/search?q=flag"><code>/search?q=...</code></a> — GET search. Only the number of matches is shown (blind).</li>
+</ul>
+
+<p>Normal login: <code>alice</code> / <code>wonderland</code>.</p>
+<p>Every SQL statement is printed to the container log:
+  <code>docker compose logs -f web</code> (or <code>make sql</code>).</p>
+
+<p><strong>Intentionally vulnerable.</strong> See the README for payloads.</p>
+{% endblock %}

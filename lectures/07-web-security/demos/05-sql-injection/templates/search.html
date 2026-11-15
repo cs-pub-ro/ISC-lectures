@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}ISC — search{% endblock %}
+{% block heading %}Search{% endblock %}
+{% block content %}
+<form method="get" action="/search">
+  <p><label>Search<br><input name="q" value="{{ q }}" size="70"></label></p>
+  <p><button type="submit">Search</button></p>
+</form>
+
+{% if query %}
+  <p><strong>Query sent to SQLite:</strong></p>
+  <pre>{{ query }}</pre>
+{% endif %}
+
+{% if error %}
+  <p class="error"><strong>Database error:</strong> {{ error }}</p>
+{% elif count is not none %}
+  <p class="ok"><strong>Found {{ count }} match(es).</strong></p>
+  <p><em>Only the count is returned — the rows stay hidden. That is what makes it blind.</em></p>
+{% endif %}
+{% endblock %}
