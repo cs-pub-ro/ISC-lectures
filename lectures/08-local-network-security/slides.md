@@ -52,6 +52,7 @@ layout: section
 
 ---
 layout: two-cols
+class: cols-65-35
 ---
 
 # OSI model
@@ -77,6 +78,10 @@ Playful mapping from the Purdue essay.
 <div class="img-col">
 <img src="./images/snow_white_poster.jpg" />
 </div>
+
+<style>
+table { font-size: 0.8em; }
+</style>
 
 ---
 layout: two-cols
