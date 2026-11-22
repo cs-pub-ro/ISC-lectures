@@ -154,14 +154,36 @@ Emphasize: ARP has no authentication; the real fix is detection, not just static
 </div>
 
 ---
+layout: two-cols
+class: cols-65-35
+---
 
 # STP injection
 
-- Insert a rogue bridge to manipulate the Spanning Tree Protocol topology
+- STP (802.1D) elects the **root bridge**: lowest bridge ID (priority + MAC)
+- **Attack:** a rogue switch sends BPDUs with a lower priority (e.g. `0`)
+- It becomes the **root** → the whole network **re-converges**
+- All traffic now **transits the attacker** → sniffing / MITM
+- **Defenses:** **BPDU Guard** on edge ports, **Root Protection** on the real root
 
 <!--
-Rogue switch/bridge alters STP so traffic routes through the attacker.
+The rogue switch claims the root role with priority-0 BPDUs; STP reconverges and all traffic is routed through the attacker.
 -->
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.7}
+flowchart TD
+  H1["Host 1"] --> S1["Switch 1<br/><em>demoted from root</em>"]
+  S1 --> A["Rogue switch<br/><em>new root: BPDU priority 0</em>"]
+  A --> S2["Switch 2"]
+  S2 --> H2["Host 2"]
+  S1 -.-|"old path, now blocked"| S2
+```
+
+</div>
 
 ---
 layout: two-cols
@@ -335,7 +357,7 @@ layout: section
   - **Half-open SYN** — more stealthy, also used for flooding ;)
   - **Xmas** — set many TCP flags, check server response
 - **Protection?**
-  - `iptables`' `recent` module — rate limits scans from same sender
+  - `iptables` `recent` module — rate limits scans from same sender
   - Use **IDS/IPS** system!
   - **Port knocking**
     - Hide important ports (e.g., ssh) from prying eyes!
