@@ -570,6 +570,39 @@ DNSSEC is integrity/availability, not privacy; DoH/DoT cover transport privacy.
 -->
 
 ---
+layout: two-cols
+---
+
+# DNS zone transfer (AXFR)
+
+- A **zone file** is the authoritative data of a domain — every record, TTL and internal name
+- Slaves replicate it with **AXFR** over **TCP/53** — with **no authentication**
+- Unrestricted `allow-transfer` → the **whole namespace** leaks
+  - subdomains, internal IPs, mail servers, SPF/DKIM/DMARC
+- **Fixes:** restrict `allow-transfer`, **TSIG**-signed transfers, **IXFR + NOTIFY**
+
+<!--
+AXFR is a legitimate replication mechanism, abused as reconnaissance.
+Ask what an attacker gains from the full zone vs. guessing names (DNS brute force).
+-->
+
+::right::
+
+<div style="margin-top: 3em; padding: 2em; font-size: 0.9em;">
+
+```text
+$ dig AXFR upb.ro @pub2.pub.ro
+upb.ro. 8640 IN SOA pub.pub.ro. ...
+upb.ro. 8640 IN NS  pub.pub.ro.
+upb.ro. 8640 IN A   141.85.228.17
+upb.ro. 3600 IN MX  0 ironport.upb.ro.
+abc1.upb.ro. 8640 IN A 172.17.16.101
+abc2.upb.ro. 8640 IN A 172.17.16.102
+```
+
+</div>
+
+---
 
 # SNMP security
 
