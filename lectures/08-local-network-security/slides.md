@@ -44,7 +44,7 @@ layout: section
   - [Distributed] Denial of Service
   - Amplification / reflection
 - **Unauthorized Access**
-  - Traffic alteration (Man-in-the-Middle)
+  - Traffic alteration (MITM - Man-in-the-Middle)
   - Authentication (password / protocol breakage)
   - Remote Code Execution
 
@@ -89,9 +89,9 @@ layout: two-cols
 
 # L1: wire / fiber tapping
 
-- You can buy one of these for ~**350$**
+- You can buy one of these for ~**$350**
 - Detect an attack like this by **loss of light**
-  - Must be lower than **2%** in an acceptably-quality implementation
+  - Must be lower than **2%** in a properly-built implementation
 
 <!--
 Physically tapping a line: cheap tools, detectable via light loss.
@@ -185,12 +185,12 @@ layout: two-cols
 
 # Wardriving
 
-- Driving around & cracking WiFis
+- Driving around & cracking Wi-Fi networks
 - Tools: **aircrack-ng** + supported drivers :(
 - + portable devices (rooted mobile phones, embedded SBCs, etc.)
 - [WiFi Pineapple](https://shop.hak5.org/products/wifi-pineapple)
 - [DIY: pwnagotchi](https://pwnagotchi.ai/)
-  - Raspberry PI Zero-based, captures crackable WPA key material
+  - Raspberry Pi Zero-based, captures crackable WPA key material
   - With AI / auto-tuning capabilities
 
 <!--
@@ -256,7 +256,7 @@ layout: section
 - **Source Routing** (SSRR / LSSR headers)
   - Sender can specify the path the packet should take through the network
 - **Routing protocol spoofing**
-  - Yet another MitM 🤖
+  - Yet another MITM 🤖
 - **[Distributed] Denial of Service!**
 
 </v-clicks>
@@ -276,7 +276,7 @@ layout: two-cols
   - Failure to properly bounds-check a buffer for DHCP options allows a malicious server to cause a buffer overflow …
 
 <!--
-Show how a rogue DHCP becomes the gateway/DNS: trivially a network MitM.
+Show how a rogue DHCP becomes the gateway/DNS: trivially a network MITM.
 -->
 
 ::right::
@@ -320,7 +320,7 @@ layout: section
   - Inject counterfeit packets into stream
 - Encrypted protocols? **Replay attacks!**
 - Does **NAT** help with security?
-  - Nope … But most NAT SoHo have stateful firewalls enabled!
+  - Nope … But most NAT SOHO (small-office/home) devices have stateful firewalls enabled!
 
 </v-clicks>
 
@@ -333,7 +333,7 @@ layout: section
 - **TCP:**
   - **Full TCP connect** (SYN–ACK–ACK) — easily detectable (OS records connection)
   - **Half-open SYN** — more stealthy, also used for flooding ;)
-  - **X-MAS** — set many TCP flags, check server response
+  - **Xmas** — set many TCP flags, check server response
 - **Protection?**
   - `iptables`' `recent` module — rate limits scans from same sender
   - Use **IDS/IPS** system!
@@ -483,7 +483,7 @@ layout: section
 - DNS requests and responses are **not authenticated**
 - DNS relies heavily on **caching** for efficiency, enabling **cache pollution** attacks
 - **DNSSec:**
-  - Each domain signs their 'zone' with a private key
+  - Each domain signs its zone with a private key
   - Public keys published via DNS
   - Zones signed by parent zones
   - Privacy: **TBD!**
