@@ -514,13 +514,23 @@ OIDs are dotted-number paths; SNMPv3 adds auth/privacy, v2c stays the most deplo
 
 # Email security
 
-- **SPF**
-- **DKIM**
-- **DMARC**
+- **SPF** — which IPs may send the domain's mail
 
-<!--
-Three anti-spoofing/anti-phishing mechanisms for domain-based email trust.
--->
+```text
+example.com.  IN  TXT  "v=spf1 mx ip4:203.1.2.123 -all"
+```
+
+- **DKIM** — cryptographic signature of the message
+
+```text
+sel._domainkey.example.com.  IN  TXT  "v=DKIM1; k=rsa; p=MIGfX8c13..."
+```
+
+- **DMARC** — policy when SPF/DKIM fail, + reporting
+
+```text
+_dmarc.example.com.  IN  TXT  "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com"
+```
 
 ---
 layout: two-cols
