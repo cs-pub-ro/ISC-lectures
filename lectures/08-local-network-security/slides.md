@@ -139,9 +139,9 @@ layout: two-cols
 # ARP poisoning
 
 - **ARP is unauthenticated!**
-- Device's OS receives two ARP packets — who to trust, first / last?
-- **Fix:** static ARP entries …
-- **Better:** detection and alerting!
+- The OS accepts the **latest reply** and overwrites its cache
+- **Fix:** static ARP entries are brittle and don't scale
+- **Better:** detection, alerting and **Dynamic ARP Inspection**!
 
 <!--
 Emphasize: ARP has no authentication; the real fix is detection, not just static entries.
@@ -282,8 +282,9 @@ layout: section
 
 - **IP spoofing**
 - **DHCP spoofing**
-- **Source Routing** (SSRR / LSSR headers)
+- **Source Routing** (**LSRR** / **SSRR** IPv4 options)
   - Sender can specify the path the packet should take through the network
+  - Universally disabled on modern routers
 - **Routing protocol spoofing**
   - Yet another MITM 🤖
 - **[Distributed] Denial of Service!**
@@ -303,7 +304,7 @@ class: cols-60-40
 - **Bonus:** block responses from the legitimate DHCP server
   - Spoof its MAC address → the switch forwards its replies to the attacker
 - **CVE-2018-5732** (OpenBSD / FreeBSD `dhcpd`)
-  - Failure to properly bounds-check a buffer for DHCP options allows a malicious server to cause a buffer overflow …
+  - Failure to bounds-check a buffer for DHCP options lets a malicious server cause a buffer overflow
 
 <!--
 Show how a rogue DHCP becomes the gateway/DNS: trivially a network MITM.
@@ -329,13 +330,13 @@ sequenceDiagram
 
 # Routing protocol attacks
 
-- **OSPF spoofing** …
+- **OSPF spoofing**
   - [draft-ietf-rpsec-ospf-vuln](https://datatracker.ietf.org/doc/html/draft-ietf-rpsec-ospf-vuln-02)
 - Mitigations:
   - **TTL Security Check** (value should be 255)
   - Add authentication for messages (preferably different for each router-link)
   - **HMAC-SHA-256** message authentication (RFC 5709)
-- **BGP spoofing** …
+- **BGP spoofing**
   - (Sub)Prefix Hijacking
   - "China Telecom has been using poisoned internet routes to suck up massive amounts of US and Canadian internet traffic" — 2018 [4]
 
@@ -355,7 +356,7 @@ layout: section
 
 <v-clicks>
 
-- Ping sweep / Port scanning
+- **Port scanning** - most common reconnaissance step
 - **TCP sequence number prediction**
   - Inject counterfeit packets into stream
 - Encrypted protocols? **Replay attacks!**
@@ -394,7 +395,7 @@ layout: two-cols
 - **Distributed:** via botnets
   - **Zombies:** malware-infected machines
   - **Mirai Botnet:** IoT/routers
-- Cannot be **blocked**, only **sinked!**
+- Cannot be **blocked** at the edge, only **absorbed / scrubbed**
 - Cloud-based reverse proxies (e.g., **Cloudflare**)
 
 <!--
@@ -498,7 +499,7 @@ Frame IDS/IPS as classification: explain TP/FP/FN/TN trade-offs.
 # Networking equipment attacks
 
 - How do you figure out if a router/firewall is compromised?
-- **Cisco Security Advisories:** [4854 vulnerabilities](https://sec.cisco.com/security/advisories) (as of 14.04.2024)
+- **Cisco Security Advisories:** [4,800+ vulnerabilities](https://sec.cisco.com/security/advisories) (as of Apr 2024)
   - **CVE-2023-20198:** Multiple Vulnerabilities in Cisco IOS XE Software Web UI Feature
   - **CVE-2023-20214:** Cisco SD-WAN vManage Unauthenticated REST API Access Vulnerability
 - **Palo&nbsp;Alto:** CVE-2024-3400 PAN-OS — OS Command Injection in GlobalProtect
