@@ -520,17 +520,19 @@ layout: section
 # DNS security
 
 - DNS requests and responses are **not authenticated**
-- DNS relies heavily on **caching** for efficiency, enabling **cache pollution** attacks
-- **DNSSec:**
+- DNS relies heavily on **caching** for efficiency — so **cache poisoning** is the classic attack
+  - **Kaminsky (2008):** brute-force the transaction ID + source port before the real reply arrives
+- **DNSSEC:**
   - Each domain signs its zone with a private key
   - Public keys published via DNS
   - Zones signed by parent zones
-  - Privacy: **TBD!**
+  - Data **integrity + authenticity** — **not** confidentiality
+- **Privacy** comes from the transport, not DNSSEC: **DoH / DoT**
 
-[Source [3]](http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
+[Source [3]](https://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
 
 <!--
-DNSData is integrity/availability, not privacy — it's still TBD.
+DNSSEC is integrity/availability, not privacy; DoH/DoT cover transport privacy.
 -->
 
 ---
@@ -539,14 +541,17 @@ DNSData is integrity/availability, not privacy — it's still TBD.
 
 - **Simple Network Management Protocol**
 - Management Information Base = **MIB**
-- Uses standard **OIDs** instead of names, e.g.:
-  - `net.snmp.example.heartbeat.rate` → `1.3.6.1.4.1.8072.2.3.2.1`
-- **SNMPv1** is simple, effective, and provides the majority of SNMP service in the field
-- **SNMPv2** adds some functionality to v1
-- **SNMPv3** adds authentication & privacy on top of v2c
+- Objects are addressed by **numeric OIDs**, with **symbolic names** from the MIB, e.g.:
+  - `NET-SNMP-MIB::nsCacheTimeout` → `1.3.6.1.4.1.8072.1.3.2.1.2.1`
+  - `1.3.6.1.4.1.8072` is Net-SNMP's private enterprise arc
+- **SNMPv1** — plaintext **community string** (`public`/`private`), no per-user auth
+- **SNMPv2c** — adds bulk retrieval and counters, still plaintext
+- **SNMPv3** — adds **USM** authentication + privacy (encryption) on top of v2c
+- Traffic is **UDP/161** (queries) and **UDP/162** (traps)
 
 <!--
-OIDs are dotted-number paths; SNMPv3 adds auth/privacy, v2c stays the most deployed.
+OIDs are dotted-number paths; symbolic names come from MIBs.
+SNMPv1/v2c send the community string in the clear — a classic info leak.
 -->
 
 ---
@@ -556,7 +561,7 @@ OIDs are dotted-number paths; SNMPv3 adds auth/privacy, v2c stays the most deplo
 - **SPF** — which IPs may send the domain's mail
 
 ```text
-example.com.  IN  TXT  "v=spf1 mx ip4:203.1.2.123 -all"
+example.com.  IN  TXT  "v=spf1 ip4:203.0.113.25 -all"
 ```
 
 - **DKIM** — cryptographic signature of the message
