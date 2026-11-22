@@ -459,8 +459,7 @@ GET /uploads/image_9876.gif.php
 **Path traversal in the upload filename:**
 
 ```http
-Content-Disposition: form-data;
-  name="../../index.php"
+Content-Disposition: form-data; name="../../index.php"
 
 <?php die('PWNED') ?>
 ```
@@ -501,7 +500,7 @@ $stmt->execute();
 - Improper access verification
   - Example: `/delete_user.php?id=5368`
 - Forced browsing: `/admin/list_users.php`
-- Insecure Direct object reference: `/user_profile.php?id=123`
+- Insecure Direct Object Reference: `/user_profile.php?id=123`
 
 **Vulnerable frameworks / plugins** (e.g. WordPress)
 
@@ -659,7 +658,7 @@ xhr.send(null);
 - **CORS — Cross-Origin Resource Sharing**
 - The target server sends special response headers:
 
-```
+```http
 Access-Control-Allow-Origin: https://www.example.com
 ```
 
