@@ -291,7 +291,7 @@ Show how a rogue DHCP becomes the gateway/DNS: trivially a network MitM.
   - **OSPFv2 HMAC-SHA** from secret and message
 - **BGP spoofing** …
   - (Sub)Prefix Hijacking
-  - "China Telecom has been using poisoned internet routes to suck up massive amounts of US and Canadian internet traffic" — 2018 [12]
+  - "China Telecom has been using poisoned internet routes to suck up massive amounts of US and Canadian internet traffic" — 2018 [4]
 
 <!--
 BGP prefix hijacking is a real-world, large-scale routing attack.
@@ -318,7 +318,7 @@ layout: section
 
 </v-clicks>
 
-[Source [4]](https://www.cs.columbia.edu/~smb/papers/ipext.pdf)
+[Source [2]](https://www.cs.columbia.edu/~smb/papers/ipext.pdf)
 
 ---
 
@@ -482,7 +482,7 @@ layout: section
   - Zones signed by parent zones
   - Privacy: **TBD!**
 
-[Source [5]](http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
+[Source [3]](http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
 
 <!--
 DNSData is integrity/availability, not privacy — it's still TBD.
@@ -542,9 +542,9 @@ Honeypots are cheap intelligence: study attacks on a sacrificial system.
 # References
 
 - [1] [https://www.cs.purdue.edu/homes/dec/essay.network.layers.html](https://www.cs.purdue.edu/homes/dec/essay.network.layers.html)
-- [4] [https://www.cs.columbia.edu/~smb/papers/ipext.pdf](https://www.cs.columbia.edu/~smb/papers/ipext.pdf)
-- [5] [http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html](http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
-- [12] [https://boingboing.net/2018/10/26/bgp-pop-mitm.html](https://boingboing.net/2018/10/26/bgp-pop-mitm.html)
+- [2] [https://www.cs.columbia.edu/~smb/papers/ipext.pdf](https://www.cs.columbia.edu/~smb/papers/ipext.pdf)
+- [3] [http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html](http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
+- [4] [https://boingboing.net/2018/10/26/bgp-pop-mitm.html](https://boingboing.net/2018/10/26/bgp-pop-mitm.html)
 
 ---
 layout: end
