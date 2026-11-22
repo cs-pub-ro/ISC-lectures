@@ -321,13 +321,14 @@ layout: section
   - Universally disabled on modern routers
 - **Routing protocol spoofing**
   - Yet another MITM 🤖
+- **IPv6 Router Advertisement / ICMP redirect spoofing**
 - **[Distributed] Denial of Service!**
 
 </v-clicks>
 
 ---
 layout: two-cols
-class: cols-60-40
+class: cols-65-35
 ---
 
 # DHCP spoofing
@@ -346,9 +347,9 @@ Show how a rogue DHCP becomes the gateway/DNS: trivially a network MITM.
 
 ::right::
 
-<div class="img-col">
+<div class="img-col" style="margin: 5em;">
 
-```mermaid {theme: 'isc-cartoon', scale: 0.75}
+```mermaid {theme: 'isc-cartoon', scale: 0.65}
 sequenceDiagram
   participant C as Client
   participant A as Rogue server (attacker)
@@ -361,6 +362,38 @@ sequenceDiagram
 </div>
 
 ---
+layout: two-cols
+class: cols-65-35
+---
+
+# IPv6 RA / ICMP redirects
+
+- IPv6 hosts self-configure via **SLAAC** — the **Router Advertisement** names the default gateway
+- **RA spoofing:** a rogue RA makes the attacker the **default router** (and DNS, via RDNSS)
+  - the IPv6 twin of DHCP spoofing — instant MITM
+- **ICMP redirect:** "use this better next hop" → the attacker rewrites a host's route
+  - ICMPv4 type 5 / ICMPv6 type 137
+- **Defenses:** **RA Guard**, `accept_ra=0`, `accept_redirects=0` — **SEND** exists but is not deployed
+
+<!--
+Same trust problem as ARP/DHCP, one layer up: the host believes whoever answers.
+ICMP redirects turn a host into a relay without touching any switch config.
+Also: DHCPv6 Guard alongside RA Guard on access ports.
+-->
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.85}
+flowchart TD
+  A["Attacker<br/><em>sends forged RA</em>"] -->|"I am the default router"| H["Host<br/><em>gateway = attacker</em>"]
+  H -->|"all traffic"| A
+```
+
+</div>
+
+---
 
 # Routing protocol attacks
 
@@ -368,11 +401,13 @@ sequenceDiagram
   - [draft-ietf-rpsec-ospf-vuln](https://datatracker.ietf.org/doc/html/draft-ietf-rpsec-ospf-vuln-02)
 - Mitigations:
   - **TTL Security Check** (value should be 255)
-  - Add authentication for messages (preferably different for each router-link)
-  - **HMAC-SHA-256** message authentication (RFC 5709)
+  - **HMAC-SHA-256** message authentication (RFC 5709), per-link keys
 - **BGP spoofing**
   - (Sub)Prefix Hijacking
-  - "China Telecom has been using poisoned internet routes to suck up massive amounts of US and Canadian internet traffic" — 2018 [4]
+  - "China Telecom used poisoned routes to vacuum up US/Canadian traffic" — 2018 [4]
+- **RPKI** — the BGP defence that actually exists:
+  - **ROAs** cryptographically bind a prefix to the AS allowed to originate it
+  - Routers do **Route Origin Validation (ROV)** and drop invalid announcements
 
 <!--
 BGP prefix hijacking is a real-world, large-scale routing attack.
@@ -449,11 +484,12 @@ layout: two-cols
 # DDoS: reflection / amplification
 
 - Attacker **spoofs source IP address**
-- Sends lots of requests to server
+- Sends lots of small requests to open servers
 - Server replies **larger packets** to the spoofed victim
 - Victim overflows with traffic
-- Classic targets: **DNS, NTP, SSDP, CLDAP**
-- Even **TCP** works: **Memcached** misconfiguration
+- Classic targets and their gain:
+  - **DNS** ~50×, **NTP** 550×, **Memcached** up to ~51,000×
+- Even **TCP** works - Memcached needed no authentication
 
 <!--
 Reflection turns a helper server into an attacker; amplification scales it.
