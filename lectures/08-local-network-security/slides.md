@@ -270,8 +270,9 @@ layout: two-cols
 - DHCP uses **broadcast** (multicast for DHCPv6) over local network
 - **Any server can declare itself authoritative!**
 - Attacker makes itself **default gateway + DNS**
-- **Bonus:** block responses from the legitimate DHCP (e.g., via L2 MAC spoofing the switch)
-- **CVE-2018-5732**
+- **Bonus:** block responses from the legitimate DHCP server
+  - Spoof its MAC address → the switch forwards its replies to the attacker
+- **CVE-2018-5732** (OpenBSD / FreeBSD `dhcpd`)
   - Failure to properly bounds-check a buffer for DHCP options allows a malicious server to cause a buffer overflow …
 
 <!--
@@ -293,7 +294,7 @@ Show how a rogue DHCP becomes the gateway/DNS: trivially a network MitM.
 - Mitigations:
   - **TTL Security Check** (value should be 255)
   - Add authentication for messages (preferably different for each router-link)
-  - **OSPFv2 HMAC-SHA** from secret and message
+  - **HMAC-SHA-256** message authentication (RFC 5709)
 - **BGP spoofing** …
   - (Sub)Prefix Hijacking
   - "China Telecom has been using poisoned internet routes to suck up massive amounts of US and Canadian internet traffic" — 2018 [4]
@@ -330,11 +331,11 @@ layout: section
 # Port scanning
 
 - **TCP:**
-  - **SYN/ACK** — easily detectable (OS records connection)
-  - **SYN-only** — more stealthy, also used for flooding ;)
+  - **Full TCP connect** (SYN–ACK–ACK) — easily detectable (OS records connection)
+  - **Half-open SYN** — more stealthy, also used for flooding ;)
   - **X-MAS** — set many TCP flags, check server response
 - **Protection?**
-  - `iptables`' set module — rate limits scans from same sender
+  - `iptables`' `recent` module — rate limits scans from same sender
   - Use **IDS/IPS** system!
   - **Port knocking**
     - Hide important ports (e.g., ssh) from prying eyes!
@@ -376,8 +377,8 @@ layout: two-cols
 - Sends lots of requests to server
 - Server replies **larger packets** to the spoofed victim
 - Victim overflows with traffic
-- Most **UDP services** are usable (DNS, QUIC, unauthenticated pub/sub, etc.)
-- **Memcached** misconfiguration
+- Classic targets: **DNS, NTP, SSDP, CLDAP**
+- Even **TCP** works: **Memcached** misconfiguration
 
 <!--
 Reflection turns a helper server into an attacker; amplification scales it.
@@ -459,7 +460,7 @@ Frame IDS/IPS as classification: explain TP/FP/FN/TN trade-offs.
 # Networking equipment attacks
 
 - How do you figure out if a router/firewall is compromised?
-- **Cisco Security Advisories:** 4854 vulnerabilities (as of 14.04.2024)
+- **Cisco Security Advisories:** [4854 vulnerabilities](https://sec.cisco.com/security/advisories) (as of 14.04.2024)
   - **CVE-2023-20198:** Multiple Vulnerabilities in Cisco IOS XE Software Web UI Feature
   - **CVE-2023-20214:** Cisco SD-WAN vManage Unauthenticated REST API Access Vulnerability
 - **Palo Alto:** CVE-2024-3400 PAN-OS — OS Command Injection in GlobalProtect
@@ -503,10 +504,10 @@ DNSData is integrity/availability, not privacy — it's still TBD.
   - `net.snmp.example.heartbeat.rate` → `1.3.6.1.4.1.8072.2.3.2.1`
 - **SNMPv1** is simple, effective, and provides the majority of SNMP service in the field
 - **SNMPv2** adds some functionality to v1
-- **SNMPv3** is a security overlay for either version, not a standalone replacement
+- **SNMPv3** adds authentication & privacy on top of v2c
 
 <!--
-OIDs are dotted-number paths; SNMPv3 layers security, it doesn't replace.
+OIDs are dotted-number paths; SNMPv3 adds auth/privacy, v2c stays the most deployed.
 -->
 
 ---
