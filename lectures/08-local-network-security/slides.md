@@ -33,7 +33,7 @@ layout: section
 
 ---
 
-# Network attacks
+# Attack categories
 
 <v-clicks>
 
@@ -91,7 +91,7 @@ layout: two-cols
 
 - You can buy one of these for ~**$350**
 - Detect an attack like this by **loss of light**
-  - Must be lower than **2%** in a properly-built implementation
+  - A good tap loses **<1%** — measurable, so it can be detected
 
 <!--
 Physically tapping a line: cheap tools, detectable via light loss.
@@ -100,8 +100,8 @@ Physically tapping a line: cheap tools, detectable via light loss.
 ::right::
 
 <div class="img-col">
-<img src="./images/fiber_tap_diagram.jpg" class="img-sm" />
-<img src="./images/fiber_tap_device.jpg" class="img-sm" />
+<img src="./images/fiber_tap_diagram.jpg" style="max-height: 255px;" />
+<img src="./images/fiber_tap_device.jpg" style="max-height: 130px;" />
 </div>
 
 ---
@@ -197,8 +197,8 @@ layout: two-cols
 ::right::
 
 <div class="img-col">
-<img src="./images/vlan_hopping_double_tag.jpg" class="img-sm" />
-<img src="./images/ethernet_8021q_frame.jpg" class="img-sm" />
+<img src="./images/vlan_hopping_double_tag.jpg" style="max-height: 240px;" />
+<img src="./images/ethernet_8021q_frame.jpg" style="max-height: 150px;" />
 </div>
 
 ---
@@ -209,7 +209,7 @@ layout: two-cols
 
 - Driving around & cracking Wi-Fi networks
 - Tools: **aircrack-ng** + supported drivers :(
-- + portable devices (rooted mobile phones, embedded SBCs, etc.)
+- Portable devices (rooted phones, embedded SBCs, etc.)
 - [WiFi Pineapple](https://shop.hak5.org/products/wifi-pineapple)
 - [DIY: pwnagotchi](https://pwnagotchi.ai/)
   - Raspberry Pi Zero-based, captures crackable WPA key material
@@ -236,6 +236,7 @@ Modern wardriving is cheap and portable.
 - **BPDU Guard**
 - Secure wireless passwords
 - **802.1x** / WPA Enterprise
+- **Dynamic ARP Inspection (DAI)** — validates ARP against the DHCP binding table
 
 </v-clicks>
 
@@ -249,10 +250,16 @@ layout: two-cols
 
 # 802.1x
 
-- Network devices enforcing different security policies
+- Port-based access control: **no EAP, no traffic**
+- Three roles:
+  - **Supplicant** — the client device
+  - **Authenticator** — switch / access point
+  - **Authentication server** — RADIUS (AAA)
+- Authenticator relays **EAPoL** between client and RADIUS over a shared secret
 
 <!--
 Port-based network access control; pairs with WPA Enterprise for wireless.
+Point at the three roles in the figure on the right.
 -->
 
 ::right::
@@ -285,6 +292,7 @@ layout: section
 
 ---
 layout: two-cols
+class: cols-60-40
 ---
 
 # DHCP spoofing
@@ -304,7 +312,17 @@ Show how a rogue DHCP becomes the gateway/DNS: trivially a network MITM.
 ::right::
 
 <div class="img-col">
-<img src="./images/dhcp_dora_sequence.jpg" />
+
+```mermaid {theme: 'isc-cartoon', scale: 0.75}
+sequenceDiagram
+  participant C as Client
+  participant A as Rogue server (attacker)
+  C->>A: DHCPDISCOVER
+  A->>C: DHCPOFFER: gw + DNS = attacker
+  C->>A: DHCPREQUEST
+  A->>C: DHCPACK
+```
+
 </div>
 
 ---
@@ -342,7 +360,7 @@ layout: section
   - Inject counterfeit packets into stream
 - Encrypted protocols? **Replay attacks!**
 - Does **NAT** help with security?
-  - Nope … But most NAT SOHO (small-office/home) devices have stateful firewalls enabled!
+  - Nope … But most NAT SOHO (small-office/home) devices run a stateful firewall!
 
 </v-clicks>
 
@@ -437,17 +455,11 @@ Firewalls are the primary L3 control; contrast stateful vs. stateless.
 layout: two-cols
 ---
 
-# Networking equipment manufacturers
+# Networking vendors
 
 - Huge market!
-- Palo Alto
-- Fortinet
-- Cisco
-- Juniper
-- Check Point
-- Forcepoint
-- Sophos
-- Huawei
+- A handful of vendors dominate: **Cisco, Fortinet, Palo&nbsp;Alto, Juniper, Check&nbsp;Point**
+- Others in the collage: Forcepoint, Sophos, Huawei, SonicWall, Barracuda, WatchGuard, …
 
 <!--
 Big vendors; note that size does not imply security (next slide).
@@ -467,11 +479,15 @@ Big vendors; note that size does not imply security (next slide).
 - **Proprietary** vs. **Open Source** (Snort, Suricata, etc.)
 - Based on **signatures**
   - How to be fast? algorithms, GPU / FPGA
+- **IDS** (passive tap, alerts) vs. **IPS** (inline, drops)
 
 | Reality \ Detection Result | True           | False          |
 |----------------------------|----------------|----------------|
 | **True**                   | True Positive  | False Negative |
 | **False**                  | False Positive | True Negative  |
+
+- **Signature-based** (known patterns) vs. **anomaly-based** (baseline + deviations)
+  - Anomaly detection trades **false negatives** for more **false positives**
 
 <!--
 Frame IDS/IPS as classification: explain TP/FP/FN/TN trade-offs.
@@ -485,7 +501,7 @@ Frame IDS/IPS as classification: explain TP/FP/FN/TN trade-offs.
 - **Cisco Security Advisories:** [4854 vulnerabilities](https://sec.cisco.com/security/advisories) (as of 14.04.2024)
   - **CVE-2023-20198:** Multiple Vulnerabilities in Cisco IOS XE Software Web UI Feature
   - **CVE-2023-20214:** Cisco SD-WAN vManage Unauthenticated REST API Access Vulnerability
-- **Palo Alto:** CVE-2024-3400 PAN-OS — OS Command Injection in GlobalProtect
+- **Palo&nbsp;Alto:** CVE-2024-3400 PAN-OS — OS Command Injection in GlobalProtect
 - **Fortinet:** CVE-2023-42790 — FortiOS & FortiProxy — Out-of-bounds Write in captive portal
 
 <!--
@@ -564,6 +580,7 @@ layout: two-cols
 - Used to learn about hackers' behavior, new threats, and/or as decoy
 - **Low interaction** (emulated — may be detected) vs. **High interaction** (real OS/apps)
 - Virtual Machines as honeypots
+- **Shadow honeypot** (right): an IDS/ADS diverts suspicious traffic to a sacrificial instance
 
 <!--
 Honeypots are cheap intelligence: study attacks on a sacrificial system.
@@ -579,10 +596,10 @@ Honeypots are cheap intelligence: study attacks on a sacrificial system.
 
 # References
 
-- [1] [https://www.cs.purdue.edu/homes/dec/essay.network.layers.html](https://www.cs.purdue.edu/homes/dec/essay.network.layers.html)
-- [2] [https://www.cs.columbia.edu/~smb/papers/ipext.pdf](https://www.cs.columbia.edu/~smb/papers/ipext.pdf)
-- [3] [http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html](http://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
-- [4] [https://boingboing.net/2018/10/26/bgp-pop-mitm.html](https://boingboing.net/2018/10/26/bgp-pop-mitm.html)
+- [1] D. E. Comer, *The OSI Model: The Seven Layers* (Purdue essay) — [cs.purdue.edu](https://www.cs.purdue.edu/homes/dec/essay.network.layers.html)
+- [2] S. Bellovin, *Security Problems in the IP Protocol Suite*, Columbia — [cs.columbia.edu](https://www.cs.columbia.edu/~smb/papers/ipext.pdf)
+- [3] S. Friedl, *An Illustrated Guide to the Kaminsky DNS Vulnerability* — [unixwiz.net](https://unixwiz.net/techtips/iguide-kaminsky-dns-vuln.html)
+- [4] C. Doctorow, *BGP hijacking MITM* (Boing Boing, 2018) — [boingboing.net](https://boingboing.net/2018/10/26/bgp-pop-mitm.html)
 
 ---
 layout: end
