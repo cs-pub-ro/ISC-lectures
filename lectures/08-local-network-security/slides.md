@@ -117,6 +117,7 @@ layout: section
 <v-clicks>
 
 - **MAC Spoofing**
+- **MAC flooding** (CAM table overflow)
 - **MITM attacks from insiders**
 - **ARP Spoofing**
 - **STP injection**
@@ -151,6 +152,39 @@ Emphasize: ARP has no authentication; the real fix is detection, not just static
 
 <div class="img-col">
 <img src="./images/arp_spoofing_attack.jpg" />
+</div>
+
+---
+layout: two-cols
+---
+
+# MAC flooding
+
+- A switch learns **MAC → port** in a **CAM table** of finite size
+- **Attack:** flood frames with random **unseen source MACs** until the table fills
+- Full table → the switch **fails open**: unknown unicast is **flooded on every port**
+  - it behaves like a **hub** — the attacker sniffs everything
+- **Defenses:** port security / **sticky MAC**, MAC-learning rate limits, 802.1X
+  - some vendors **err-disable** the port instead of flooding
+
+<!--
+Tools: macof (dsniff), ettercap.
+Distinction worth making aloud: MAC spoofing impersonates an existing entry, flooding just
+exhausts the table so the switch stops switching. Ask: why does port security stop both?
+-->
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.75}
+flowchart TD
+  H1["Host 1"] --> S["Switch<br/><em>CAM table full</em>"]
+  H2["Host 2"] --> S
+  S --> H3["Host 3"]
+  S -->|"unknown unicast<br/>flooded"| A["Attacker<br/><em>sniffs all traffic</em>"]
+```
+
 </div>
 
 ---
