@@ -54,11 +54,16 @@ layout: two-cols
 # Public-key distribution problem
 
 - Digital signatures (also: public-key encryption)
+
+<v-clicks>
+
 - Public key must be given to **all interested parties**
-- **How?** MitM may alter public keys durint transport → **integrity** guarantees!
+- **How?** MitM may alter public keys during transport → **integrity** guarantees!
 - Transfer it over a secure channel?
 - Use one (or many) **common trusted parties**?
-- **Public announcement** / YOLO TOFU
+- **Public announcement** / TOFU (YOLO)
+
+</v-clicks>
 
 ::right::
 
@@ -89,13 +94,13 @@ valid = Verify(signature, pubA)
 
 ---
 
-# Public Key Infrastructure - the idea
+# Public Key Infrastructure
 
-- Store public keys in **public trusted repositories**
-- Operated by trusted **authorities**!
-- Must do: **PK owner verification** — costs / inconvenience?
-- **Trusted channel** with authority, database integrity?
-- **Digital signature** of each 'public key entry' with the authority's key!
+- 1st Idea: Store public keys in **public trusted repositories**?
+  - Operated by trusted **authorities**!
+  - Must do: **PK owner verification** - costs / inconvenience?
+- **Trusted channel** with authority, database integrity? <br>
+  => **Digital signature** of each 'public key entry' with the authority's key!
 - Multi-level hierarchies?
   - Don't put all eggs in the same basket!
   - Intermediate authorities signed by higher-level authorities
@@ -127,7 +132,7 @@ layout: two-cols
 ::right::
 
 <div class="img-col">
-<img src="./images/certificate_of_participation_example.jpg" />
+<img src="./images/certificate_of_participation_example.png" />
 </div>
 
 ---
@@ -390,6 +395,7 @@ CertID ::= SEQUENCE {
 
 ---
 layout: two-cols
+class: cols-65-35
 ---
 
 # Certificate usage & validation
@@ -401,7 +407,7 @@ layout: two-cols
   - **Domain Validation**
   - **Organization Validation** - vet legal entity
   - **Extended Validation** - strictest checks
-- **EV is now invisible:** Chrome 77 / FF 70 (2019) dropped the green bar :( 
+- **EV is now invisible:** Chrome 77 / FF 70 (2019) dropped the green bar
 
 ::right::
 
@@ -548,7 +554,7 @@ layout: two-cols
 ::right::
 
 <div class="img-col">
-<img src="./images/signal_safety_number_verification.jpg" />
+<img src="./images/signal_safety_number_verification.png" />
 </div>
 
 ---
