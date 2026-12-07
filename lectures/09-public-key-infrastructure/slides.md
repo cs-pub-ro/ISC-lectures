@@ -36,8 +36,8 @@ Welcome students; today we look at how public keys are distributed and trusted a
 3. Validation types
 4. Case studies
 5. TOFU
-6. OTR-like instant messaging services
-7. Email security, DNS-based PKI etc.
+6. E2EE messengers
+7. Email security, DNS-based PKI
 
 </v-clicks>
 
@@ -196,7 +196,7 @@ layout: two-cols
 - File formats (most ASN.1-based):
   - **PEM** (base64), SSH, ASCII Armor (GPG), p10/p8/p7 (PKCS/DER) etc.
 - Other certificate standards:
-  - SPKI
+  - SPKI (Simple PKI)
   - RFC 2440 (OpenPGP Message Format)
   - Card Verifiable Certificates — embedded devices
 
@@ -207,25 +207,48 @@ layout: two-cols
 </div>
 
 ---
+layout: two-cols
+class: cols-40-60
+---
 
 # ASN.1/BER, practically
 
-<div style="width: 15em;">
+<div style="padding: 1em;">
+
+- Everything is **TLV**: `tag | length | value` — here `02` is the INTEGER tag
+- Length: short form up to 127, then long form `81 xx`, `82 xx xx` …
+- Minimal two's complement for integers — that is what makes **DER** unique
+
+</div>
+
+::right::
+
+<div style="padding: 1em;">
 
 | Integer value | BER encoding   |
 | ------------- | -------------- |
 | 0             | `02 01 00`     |
 | 127           | `02 01 7F`     |
-| 128           | `02 02 00 80`  |
 | 256           | `02 02 01 00`  |
-| -128          | `02 01 80`     |
 | -129          | `02 02 FF 7F`  |
 
-</div>
+
+| Type     | Content  | Encoding                  |
+| -------- | -------- | ------------------------- |
+| BOOLEAN  | `TRUE`   | `01 01 FF`                |
+| OID      | 2.5.29.15 | `06 03 55 1D 0F`         |
+| NULL     | —        | `05 00`                   |
+| SEQUENCE | `{0, 1}` | `30 06 02 01 00 02 01 01` |
 
 <!--
 Tag-length-value: 02 = INTEGER tag; length, then bytes.
+2.5.29.15 = keyUsage; the first OID octet is 40*2 + 5 = 0x55.
 -->
+</div>
+
+<style>
+table { font-size: 0.8em; }
+</style>
 
 ---
 layout: section
@@ -280,19 +303,22 @@ class: cols-65-35
 
 <v-clicks>
 
-1. Create a **private key** for the CA
-2. Create the **certificate** of the CA
-3. Add the CA certificate to the trusted root certificates:
-   - `sudo cp CA.crt /usr/local/share/ca-certificates`
-4. Create a certificate for the **webserver**
-5. **Sign** the certificate
-6. **Deploy** the certificate
+1. Create a **private key** for the CA (`ca.key` — keep it offline!)
+2. Create the **CA certificate** — self-signed, with `basicConstraints: CA:TRUE`
+3. Add the CA certificate to the **trust store of every client**:
+   - Debian/Ubuntu: `sudo cp ca.crt /usr/local/share/ca-certificates/` + `sudo update-ca-certificates`
+   - Fedora: `update-ca-trust`; macOS: Keychain; **Firefox keeps its own (NSS) store**
+4. Create a **key + CSR** for the webserver — the hostname goes in **SAN** (CN is ignored!)
+5. **Sign** the CSR with the CA key → leaf certificate
+6. **Deploy** leaf + chain, then test: `openssl s_client -CAfile ca.crt -connect host:443`
 7. ?? → Profit!
 
 </v-clicks>
 
 <!--
 Home-lab classic: your own root of trust.
+Two classic failures: copying the file without update-ca-certificates (nothing is trusted),
+and putting the hostname only in CN (browsers stopped looking at CN years ago).
 -->
 
 ---
@@ -370,11 +396,12 @@ layout: two-cols
 
 - **Server vs Client/User** (e.g., VPN authentication)
 - **Key Usage** / constraints:
-  - digital signatures, non-repudiation, certificate signature (for CAs), CRL signature, encryption etc.
+  - digital signatures, non-repudiation, CA (cert-signing), CRL sign, encryption etc.
 - **Validation level:**
   - **Domain Validation**
-  - **Organization Level**
-  - **Extended Validation**
+  - **Organization Validation** - vet legal entity
+  - **Extended Validation** - strictest checks
+- **EV is now invisible:** Chrome 77 / FF 70 (2019) dropped the green bar :( 
 
 ::right::
 
@@ -408,6 +435,38 @@ record
   - CA queries server/DNS to check for that nonce
 - Tools / libraries:
   - [certbot](https://letsencrypt.org/docs/client-options/)
+
+---
+layout: two-cols
+class: cols-65-35
+---
+
+# Certificate pinning
+
+- Problem: **any** of the >100 root CAs may issue a cert. for any domain
+  - one rogue CA → TLS is broken **globally**
+- Pinning: the client stores the **expected key/cert**
+  - SPKI - Subject Public Key Info (DER-encoded: public key + algorithm)
+  - pin the **SPKI hash**, not the certificate (renewal/reissue)
+- Where it lives: a **private trust store**
+- Cost: rotation needs a **client update** -> always have **backup pin**
+- Browser attempt: **HPKP** (HTTP `Public-Key-Pins:`) -- 
+  trivially self-DoS; hostile pin locks the owner out, removed in 2019!
+- Replaced with: **short-lived certificates + CT + CAA**
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.7}
+flowchart TD
+  C["Client"] -->|"TLS handshake"| S["Server<br/><em>certificate chain</em>"]
+  S --> V{"SPKI hash<br/>= pinned?"}
+  V -->|"yes"| OK["continue"]
+  V -->|"no"| FAIL["abort<br/><em>no CA can help</em>"]
+```
+
+</div>
 
 ---
 
@@ -474,15 +533,17 @@ layout: two-cols
 layout: two-cols
 ---
 
-# Instant messaging?
+# E2EE messengers
 
 - Chat applications → **untrusted server**
   - E.g., Zucc / NSA / Russian gov.
+- Server must not read **or** MITM the chat → **end-to-end encryption**
 - **TOFU + fingerprint checking**
-- **QR codes FTW!**
+- **QR codes / safety numbers FTW!**
 - Example applications:
-  - XMPP (Jabber)
-  - Signal / WhatsApp etc.
+  - **OTR** (2004, XMPP) — the pioneer (TBD in lecture 11)
+  - **Signal / WhatsApp** — Signal Protocol (X3DH + Double Ratchet)
+  - XMPP (Jabber) clients
 
 ::right::
 
@@ -562,6 +623,94 @@ layout: two-cols
 
 <div class="img-col">
 <img src="./images/dnssec_validation_chain.png" />
+</div>
+
+---
+layout: two-cols
+class: cols-60-40
+---
+
+# Who may issue: CAA records
+
+- DNS Certification Authority Authorization (**CAA**, RFC 8659): DNS record listing the CAs **allowed to issue** for a domain
+  - `exam.ro. CAA 0 issue "letsencrypt.org"`
+- **No CAA record = any CA may issue** - the default, and the usual case!
+- CAs **must check CAA before signing** (CA/Browser Forum baseline requirements)
+- Usable **today**, no DNSSEC needed, but as strong as the CA honoring it
+- Cheap defense in depth (fewer CAs that can be tricked into misissuing for you)
+
+::right::
+
+<div class="img-col" style="padding: 3em;">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.6}
+sequenceDiagram
+  participant A as ACME client
+  participant CA as CA
+  participant D as DNS
+  A->>CA: CSR for example.com
+  CA->>D: CAA lookup (issue)
+  D->>CA: letsencrypt.org
+  CA->>CA: match → sign, else refuse
+  CA->>A: certificate
+```
+
+</div>
+
+---
+layout: two-cols
+class: cols-55-45
+---
+
+# DANE — put the certificate in DNS
+
+- Idea: publish the **expected certificate** in DNS, so no CA is needed
+- **TLSA** record (RFC 6698 using `_port._protocol.` subdomain):
+  `_443._tcp.www.example.com.  TLSA 3 1 1 <hex SHA-256(SPKI)>`
+- **Requires DNSSEC** - without it the attacker just rewrites the TLSA record
+- DANE-EE (cert usage 3) -> **self-signed certificates become safe**, no CA can impersonate you
+- Deployed in **SMTP** (MTA-to-MTA, Postfix/Exim), XMPP, SIP - but **browsers never implemented it**
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.8}
+flowchart TD
+  C["Client"] -->|"1. TLSA query"| D["DNS<br/><em>DNSSEC chain</em>"]
+  D -->|"SPKI hash"| C
+  C -->|"2. TLS: compare"| S["Server<br/><em>self-signed is fine</em>"]
+```
+
+</div>
+
+---
+layout: two-cols
+class: cols-55-45
+---
+
+# RPKI - PKI for the routing table
+
+- Same X.509 machinery, different asset: **IP prefixes** instead of hostnames (remember lecture 8?)
+- Hierarchy: **IANA -> RIR** (RIPE, ARIN, APNIC...) **-> local registry / ISP** -> *delegated* resource certificates
+- The prefix holder publishes a **ROA** (Route Origin Authorization):
+- Relying parties validate -> routers fetch the result over **RTR** (RFC 8210) -> **ROV**
+  - `Valid` / `Invalid` (drop it) / `NotFound` (default => accept!)
+- Limits: protects the **origin only**, not the AS path (**BGPsec** for that)
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.6}
+flowchart TD
+  IANA --> RIR["RIR<br/><em>trust anchor</em>"]
+  RIR --> ISP["LIR / ISP"]
+  ISP --> ROA["ROA<br/><em>prefix + AS</em>"]
+  ROA --> V["Validator<br/><em>VRPs</em>"]
+  V -->|"RTR"| R["Router<br/><em>ROV</em>"]
+```
+
 </div>
 
 ---
