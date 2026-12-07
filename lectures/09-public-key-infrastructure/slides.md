@@ -35,8 +35,8 @@ Welcome students; today we look at how public keys are distributed and trusted a
 2. Certificates
 3. Validation types
 4. Case studies
-5. TLS, SSH, PGP/GPG
-6. OTR instant messaging services
+5. TOFU
+6. OTR-like instant messaging services
 7. Email security, DNS-based PKI etc.
 
 </v-clicks>
@@ -48,32 +48,40 @@ layout: section
 # The problem
 
 ---
+layout: two-cols
+---
 
 # Public-key distribution problem
 
-- Digital signatures (also: public-key encryption):
-- Public key must be given to **all interested parties** …
-- **How?** MitM may alter public keys → need **integrity** guarantees!
+- Digital signatures (also: public-key encryption)
+- Public key must be given to **all interested parties**
+- **How?** MitM may alter public keys durint transport → **integrity** guarantees!
 - Transfer it over a secure channel?
 - Use one (or many) **common trusted parties**?
 - **Public announcement** / YOLO TOFU
+
+::right::
+
+<div style="padding: 2em;">
 
 ```
 signature = Sign(message, privA)
 valid = Verify(signature, pubA)
 ```
 
+</div>
+
 ---
 
 # Solutions
 
-**● Public Key Infrastructure:**
+**Public Key Infrastructure:**
 
 - A central authority that manages trust
 - Trust is **built-in** (installed together with the OS)
 - Requires a mechanism for verifying trust by the central authority
 
-**● Web of Trust (PGP):**
+**Web of Trust (PGP):**
 
 - Relies on **peer-to-peer** (decentralized) trust transfer
 - Requires a mechanism for 'manual' key transfer
@@ -81,7 +89,7 @@ valid = Verify(signature, pubA)
 
 ---
 
-# Public Key Infrastructure — the idea
+# Public Key Infrastructure - the idea
 
 - Store public keys in **public trusted repositories**
 - Operated by trusted **authorities**!
@@ -97,7 +105,7 @@ valid = Verify(signature, pubA)
 layout: section
 ---
 
-# Certificates
+# X.509 & Formats
 
 ---
 layout: two-cols
@@ -105,7 +113,7 @@ layout: two-cols
 
 # Certificates
 
-- Proof you **have/did** something of relevance
+- Proof you **have/did** something of some relevance
 - Attributes:
   - Your identity
   - What does it prove
@@ -123,17 +131,23 @@ layout: two-cols
 </div>
 
 ---
+layout: two-cols
+---
 
 # X.500 standards
 
-- **X.500** — ITU specifications for Directory Services (e.g., LDAP)
+- **X.500** — ITU specifications for Directory Services (like LDAP)
 - Identifying an entity: **DN** (Distinguished Name)
 - DN fields:
   - C: Country
-  - O: Organisation
-  - OU: Organisational Unit
+  - O: Organization
+  - OU: Organizational Unit
   - DC: Domain Component
   - etc!
+
+::right::
+
+<div style="padding: 2em;">
 
 ```
 dn: cn=John Doe, dc=example, dc=com
@@ -144,8 +158,11 @@ telephoneNumber: +1 123 456 789
 mail: john@example.com
 ```
 
+</div>
+
 ---
 layout: two-cols
+class: cols-60-40
 ---
 
 # Certificate structure: X.509
@@ -157,7 +174,7 @@ layout: two-cols
   - Issuer
   - **Key usages**
   - Signature algorithm
-  - Key fingerprints + digital signatures
+  - Digital signature (commonly displayed as fingerprint)
   - Extensions …
 
 ::right::
@@ -177,7 +194,7 @@ layout: two-cols
   - Basic/Canonical/Distinguished Encoding Rules
   - **DER** — "there is one and only one way to encode a message"
 - File formats (most ASN.1-based):
-  - **PEM** (GPG, SSH), p10/p8/p7 (PKCS #) etc.
+  - **PEM** (base64), SSH, ASCII Armor (GPG), p10/p8/p7 (PKCS/DER) etc.
 - Other certificate standards:
   - SPKI
   - RFC 2440 (OpenPGP Message Format)
@@ -186,12 +203,14 @@ layout: two-cols
 ::right::
 
 <div class="img-col">
-<img src="./images/asn1_der_sequence_encoding.png" />
+<img style="width: 15em;" src="./images/asn1_der_sequence_encoding.png" />
 </div>
 
 ---
 
 # ASN.1/BER, practically
+
+<div style="width: 15em;">
 
 | Integer value | BER encoding   |
 | ------------- | -------------- |
@@ -202,9 +221,17 @@ layout: two-cols
 | -128          | `02 01 80`     |
 | -129          | `02 02 FF 7F`  |
 
+</div>
+
 <!--
 Tag-length-value: 02 = INTEGER tag; length, then bytes.
 -->
+
+---
+layout: section
+---
+
+# The PKI
 
 ---
 
@@ -217,7 +244,6 @@ Tag-length-value: 02 = INTEGER tag; length, then bytes.
    - **PKCS #10** standard 🙃
 2. Submits CSR to **Certification Authority**
    - E.g., governmental office / mail / web / automated protocols
-   - Must be done via a **trusted channel**!
 3. CA **verifies** the identity, **signs** & emits the certificate
 4. Gives the digital file back to the applicant (via untrusted channels)
 5. Start using the certificate!
@@ -227,29 +253,30 @@ Tag-length-value: 02 = INTEGER tag; length, then bytes.
 
 ---
 layout: two-cols
+class: cols-65-35
 ---
 
 # Certificate Authorities
 
-- Commercial / Non-Profit organisations implementing **rigorous validation standards**
+- Commercial / Non-Profit organizations implementing **rigorous validation standards**
 - Must **secure** their data (signing private keys)
 - Must maintain **public trust**
 - Must **NOT** sign off fraudulent identities!
-- Hierarchical approach:
-  - Leaf CA → Intermediate CAs (may have restrictions, e.g., Extended Key Usage) → trusted by ultimate **Root CAs**
+- Hierarchical verification:
+  - Leaf Cert → Intermediate CAs (may have restrictions, e.g., Extended Key Usage) → trusted by ultimate **Root CAs**
 - Trust the gatekeepers?
   - **Mutual assurance:** popular OS & browser vendors!
   - + **Certificate Transparency**
 
 ::right::
 
-<div class="img-col">
+<div class="img-col" style="margin-top: 2em;">
 <img src="./images/ca_hierarchy_root_intermediate_leaf.png" />
 </div>
 
 ---
 
-# Self Certificate Authorities
+# Self-signed CAs
 
 <v-clicks>
 
@@ -291,9 +318,10 @@ layout: two-cols
 
 # Certificate Revocation Lists (CRLs)
 
-- CRL = an URL where revoked certificates are stored
+- CRL = a signed list of revoked certificate serial numbers
+  (obtained from URL)
 - Can be accessed via **HTTPS, LDAP, FTP**
-- CRLs must be **signed by the CA** too
+- CRLs must be **signed by the CA** too (or using a delegated key)
 - Someone (browsers) need to **verify** the list
 - What happens if the list is **not available**? (DoS on the browser)
 - Reasons to revoke, hold, or unlist a certificate (RFC 5280):
@@ -312,9 +340,13 @@ layout: two-cols
 - Requests are made **per certificate**, not the full list
 - Client–Server protocol
 - The server is specified **in the certificate** to be checked
-- OCSP uses **ASN.1** format over HTTPS
+- OCSP uses **ASN.1** format over HTTP
 - **OCSP stapling:**
-  - Caching mechanism for the server to send the certificate status **directly** with the certificate
+  - Privacy + availability mechanism for the server to send the certificate status **directly** with the certificate
+
+::right::
+
+<div style="padding: 2em;">
 
 ```text
 CertID ::= SEQUENCE {
@@ -325,10 +357,9 @@ CertID ::= SEQUENCE {
 }
 ```
 
-::right::
-
 <div class="img-col">
 <img src="./images/certificate_aia_ocsp_urls.png" />
+</div>
 </div>
 
 ---
@@ -342,7 +373,7 @@ layout: two-cols
   - digital signatures, non-repudiation, certificate signature (for CAs), CRL signature, encryption etc.
 - **Validation level:**
   - **Domain Validation**
-  - **Organisation Level**
+  - **Organization Level**
   - **Extended Validation**
 
 ::right::
@@ -357,7 +388,7 @@ layout: two-cols
 
 - **Government CAs** (e.g., EU Digital Identity)
 - **Commercial CAs**
-  - GlobalSign, IdenTrust, Comodo, DigiCert, Verisign etc.
+  - GlobalSign, IdenTrust, Comodo -> Sectigo, Verisign -> DigiCert etc.
 - OS/Browser Root CA lists: **> 100** trusted authorities!
 - **Open-Source CAs:**
   - **Let's Encrypt: > 50% market share!**
@@ -371,8 +402,9 @@ layout: two-cols
 
 - **Automatic Certificate Management Environment** by ISRG
 - Automate CSR generation & validation:
-  - CA challenges client with a **random nonce**
-  - Certificate client installs nonce on server (**HTTP**) or in **DNS**
+  - CA challenges client with a **random token** (_nonce_-like)
+  - Certificate client publishes that token on server (**HTTP**) or **DNS TXT**
+record
   - CA queries server/DNS to check for that nonce
 - Tools / libraries:
   - [certbot](https://letsencrypt.org/docs/client-options/)
@@ -388,6 +420,8 @@ layout: two-cols
   - **DigiNotar (2011)** — hacked, MitM for Iranian users, bankrupt
   - **TurkTrust (2011)** — accidentally issues two intermediate CA certificates to subscribers
   - **MCS Holdings (2015, China)** — issued certificates for Google domains
+  - **Symantec (2015‑2017)**, ~30k misissued certs => eventual distrust
+  - **eMudhra (2026)**: used very small private keys (4, 56, 66, 115, 155...) :x 
 
 ---
 
@@ -395,7 +429,7 @@ layout: two-cols
 
 - Who watches the watchers?
 - CA compromised … how to detect **foul play**?
-- Publish all issued certificates on an **append-only blockchain public log**!
+- Publish all issued certificates on an **append-only public log** (Merkle tree)!
 - How?
   - CSR → **PreCertificate** → send to logs → **Signed Certificate Timestamp**
   - **SCT** — promise the certificate will be appended within a time window → send back to CA → finally obtain a valid certificate (with SCT embedded within)!
@@ -440,13 +474,12 @@ layout: two-cols
 layout: two-cols
 ---
 
-# Off-The-Record messaging
+# Instant messaging?
 
 - Chat applications → **untrusted server**
-- E.g., Zucc / NSA / Russian gov.
+  - E.g., Zucc / NSA / Russian gov.
 - **TOFU + fingerprint checking**
 - **QR codes FTW!**
-- Who does this?
 - Example applications:
   - XMPP (Jabber)
   - Signal / WhatsApp etc.
@@ -467,7 +500,7 @@ layout: two-cols
 - Does **not** use X.509 → lightweight certificates
 - **Friends endorse** a person
 - Key signing parties / conferences etc.
-- Initial anchors? Trusted **key servers** ;)
+- Distributed via **key servers**
 - **Trust scoring:**
   - Must be signed by **fully-trusted** or at least **3 marginally trusted** keys
   - Trust doesn't propagate when path length **> 5**
@@ -487,8 +520,8 @@ layout: two-cols
   - **PGP/GPG**, **S/MIME** (Secure/Multipurpose Internet Mail Extensions)
 - Public key usually sent as attachment (TOFU?)
 - Problems: key provisioning, webmail …
-- Outlook, Gmail, and Apple Mail support **S/MIME**
-- Thunderbird has extensions for S/MIME & GPG
+- Outlook, Gmail, and Apple Mail may support **S/MIME**
+- Thunderbird has built-in for S/MIME & GPG
 - Browser-based mail: extensions (WebPG)
 - Provider-based encryption: **ProtonMail**
 
@@ -523,7 +556,7 @@ layout: two-cols
   - Domain has priv/pub key (**DNSKEY** record) and signs all records
   - Parent zone authenticates your public key (and so on, recursively)
   - Root DNS zones' keys are trusted by resolvers (similar to Root CAs in browsers)
-  - Actually, the recursive resolve process is a bit more complicated than this (
+  - Actually, the recursive resolve process is a bit more complicated than this :X
 
 ::right::
 
