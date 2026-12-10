@@ -1,0 +1,46 @@
+<!-- CRIME: compression makes the ciphertext length depend on the secret -->
+<svg xmlns="http://www.w3.org/2000/svg" width="499" height="202" viewBox="0 0 499 202" font-family="Helvetica, Arial, sans-serif" role="img">
+<rect width="499" height="202" fill="#fff"/>
+<text x="92.0" y="22.0" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="end" font-style="italic">guess wrong</text>
+<text x="92.0" y="47.0" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="end">plain</text>
+<text x="92.0" y="79.0" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="end">compressed</text>
+<rect x="104.0" y="30" width="38.6" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="123.3" y="47.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">q=zz</text>
+<rect x="142.6" y="30" width="142.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="213.7" y="47.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">; Cookie: session=</text>
+<rect x="284.8" y="30" width="38.6" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="304.1" y="47.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">8f2A</text>
+<rect x="323.4" y="30" width="31.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="339.0" y="47.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">C7…</text>
+<rect x="104.0" y="62" width="38.6" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="123.3" y="79.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">q=zz</text>
+<rect x="142.6" y="62" width="142.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="213.7" y="79.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">; Cookie: session=</text>
+<rect x="284.8" y="62" width="38.6" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="304.1" y="79.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">8f2A</text>
+<rect x="323.4" y="62" width="31.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="339.0" y="79.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">C7…</text>
+<text x="92.0" y="116.0" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="end" font-style="italic">guess right</text>
+<text x="92.0" y="141.0" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="end">plain</text>
+<text x="92.0" y="173.0" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="end">compressed</text>
+<rect x="104.0" y="124" width="53.4" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="130.7" y="141.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">q=8f2A</text>
+<rect x="157.4" y="124" width="142.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="228.5" y="141.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">; Cookie: session=</text>
+<rect x="299.6" y="124" width="38.6" height="26" fill="#E3EFF2" stroke="#000" stroke-width="2"/>
+<text x="318.9" y="141.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">8f2A</text>
+<rect x="338.2" y="124" width="31.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="353.8" y="141.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">C7…</text>
+<rect x="104.0" y="156" width="53.4" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="130.7" y="173.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">q=8f2A</text>
+<rect x="157.4" y="156" width="142.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="228.5" y="173.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">; Cookie: session=</text>
+<rect x="299.6" y="156" width="30.0" height="26" fill="#E3EFF2" stroke="#000" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="314.6" y="173.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">→ref</text>
+<rect x="329.6" y="156" width="31.2" height="26" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="345.2" y="173.5" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">C7…</text>
+<line x1="368.6" y1="20" x2="368.6" y2="192" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="360.8" y1="169.0" x2="368.6" y2="169.0" stroke="#1E6B3A" stroke-width="4"/>
+<text x="380.6" y="63.0" font-size="10" fill="#B3261E" font-family="Helvetica, Arial, sans-serif" text-anchor="start">✗ no change</text>
+<text x="380.6" y="157.0" font-size="10" fill="#1E6B3A" font-family="Helvetica, Arial, sans-serif" text-anchor="start">✓ 2 bytes shorter</text>
+</svg>

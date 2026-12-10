@@ -137,6 +137,7 @@ class: cols-40-60
   - e.g., `ip xfrm policy` on Linux
 - **SAD**: *how*: SPI → keys, algorithms, sequence numbers
   - e.g., `ip xfrm state` (same ^)
+  - plus **anti-replay window**, checked against each packet's sequence number!
 - SAs are either configured manually or established by **IKE**
 
 <div class="img-col">
@@ -220,7 +221,7 @@ layout: section
 
 # L7 secure tunnel: SSL / TLS
 
-- Secure Sockets Layer (Netscape) / Transport Layer Security (IETF successor)
+- **Secure Sockets Layer** (Netscape) / **Transport Layer Security** (IETF successor)
 - Now an IETF standard (**RFC 2246**, TLS 1.0 — Jan '99; current: **TLS 1.3**, RFC 8446)
 - Used by most L7 protocols (HTTPS, SMTPS, IMAPS, databases etc.) — but **not SSH**!
 - Protocol for using one or two public/private keys (optionals):
@@ -228,7 +229,9 @@ layout: section
   - and by requiring a client key to authenticate the client to the server
 - Establish a **shared symmetric key** (the session key)
 - Provides **authentication, message integrity and confidentiality**
-- Target of numerous attacks (downgrade, POODLE, CRIME, BEAST — see below)
+- Target of numerous attacks (downgrade, POODLE, CRIME, BEAST - some TBD)
+
+---
 
 ---
 
@@ -236,16 +239,18 @@ layout: section
 
 - Used to protect communication in a **client-server** scenario
 - TLS components:
-  - **Record layer** — encrypts and authenticates data
-  - **Handshake protocol** — chooses crypto blocks and authenticates peers
-  - **Alert protocol** — protocol management (errors, closure)
-  - **ChangeCipherSpec** — switch to the newly negotiated keys
+  - **Record layer**: encrypts and authenticates data (supports fragmentation/<del>compression</del>)
+  - **Handshake protocol**: chooses crypto blocks and authenticates peers
+  - **Alert protocol**: protocol management (errors, closure)
+  - **ChangeCipherSpec**: switch to the newly negotiated keys
 
-<!-- all four are content types carried by the record layer -->
+<div class="img-col" style="margin-top: 0;">
+<img src="./images/tls_stack.svg" />
+</div>
 
 ---
 
-# TLS handshake — the conversation
+# TLS handshake - the conversation
 
 <v-clicks>
 
@@ -259,15 +264,38 @@ layout: section
 </v-clicks>
 
 ---
+layout: two-cols
+class: cols-50-50
+---
 
-# TLS Record layer
+# TLS 1.3 & mutual TLS
 
-- Used to **fragment** data if required
-- **Compression is now deprecated** due to the **CRIME** attack (removed in TLS 1.3)
-- Uses negotiated algorithms to encrypt and hash data
+- **1-RTT** handshake (2-RTT in TLS 1.2); **0-RTT** resumption for repeat connections — replay risk!
+- **AEAD only** (AES-GCM, ChaCha20-Poly1305) + HKDF: no static RSA, no CBC, no compression
+- Handshake is **encrypted** after `ServerHello` — only SNI stays in the clear
+- **mTLS** — the client also presents a certificate and the server verifies it
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.55}
+flowchart LR
+  subgraph v12["TLS 1.2 — 2 RTT"]
+    direction LR
+    a1["ClientHello"] --> a2["ServerHello<br/><em>Cert, key exchange</em>"] --> a3["Finish"] --> a4["data"]
+  end
+  subgraph v13["TLS 1.3 — 1 RTT"]
+    direction LR
+    b1["ClientHello<br/><em>+ key share</em>"] --> b2["ServerHello<br/><em>+ key share, Cert</em>"] --> b3["data"]
+  end
+```
+
+</div>
 
 ---
 layout: two-cols
+class: cols-60-40
 ---
 
 # TLS downgrade attack
@@ -275,15 +303,15 @@ layout: two-cols
 - **TLS 1.3** introduces a **downgrade sentinel**: when a server that supports 1.3 falls back to 1.2/1.1, it sets the last 8 bytes of `ServerHello.random` to `DOWNGRD\x01` / `DOWNGRD\x00`
 - The **client** checks this value — if it offered 1.3 and sees the sentinel, the handshake was tampered with
 - It is covered by the **handshake transcript hash**, so it cannot be forged by a MITM
-- The picture shows the classic **POODLE** variant: a MITM strips 1.2/1.1 from the ClientHello until the client falls back to SSL 3.0
-
-[acunetix.com — TLS vulnerabilities (final part)](https://www.acunetix.com/blog/articles/tls-vulnerabilities-attacks-final-part/)
+- classic **POODLE** variant: a MITM strips 1.2/1.1 from the ClientHello until the client falls back to SSL 3.0
 
 ::right::
 
 <div class="img-col">
 <img src="./images/tls_downgrade_poodle_attack.png" />
-<em>POODLE — MITM forces SSL 3.0 fallback</em>
+<em>POODLE — MITM forces SSL 3.0 fallback<br />
+<a href="https://www.acunetix.com/blog/articles/tls-vulnerabilities-attacks-final-part/">acunetix.com — TLS vulnerabilities</a>
+</em>
 </div>
 
 ---
@@ -296,13 +324,11 @@ layout: two-cols
 - Compression algorithm replaces repeated byte sequences with a pointer to the first instance of that sequence (so the attacker adds **one character at a time**)
 - Requires the attacker to inject its guess into the *same* compression context (e.g. a cookie + the request body)
 
-[acunetix.com](https://www.acunetix.com/blog/articles/tls-vulnerabilities-attacks-final-part/)
-
 ::right::
 
 <div class="img-col">
-<img src="./images/tls_crime_attack_overview.png" class="img-sm" />
-<img src="./images/tls_crime_attack_cookie_probing.png" class="img-sm" />
+<img src="./images/tls_crime_leak.svg" />
+<em>same request, two guesses — only the ciphertext length differs</em>
 </div>
 
 ---
