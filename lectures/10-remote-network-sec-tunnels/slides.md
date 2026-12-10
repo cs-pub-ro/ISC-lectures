@@ -479,19 +479,22 @@ layout: section
 
 ---
 
-# Recap — tunnels vs transport
-
-- "Layer 2 VPN" describes the **payload**, not what it rides on
+# Recap - tunnels vs transport
 
 | Protocol | Tunnels (payload) | Rides on | Crypto / keying |
 | -------- | ----------------- | -------- | --------------- |
 | **L2TP** | L2 frames (PPP; Ethernet in v3) | UDP 1701 | none — pair with IPsec |
-| **IPsec — tunnel** | whole IP packet (L3) | IP proto **50** (ESP) / **51** (AH), + UDP 4500 with NAT-T | IKEv2 |
-| **IPsec — transport** | L4 segment (IP header kept) | IP proto 50 / 51 | IKEv2 |
+| **IPsec tunnel** | whole IP packet (L3) | IP proto, ESP/AH, UDP 4500 with NAT-T | IKEv2 |
+| **IPsec transport** | L4 segment (IP header kept) | IP proto 50 / 51 | IKEv2 |
 | **WireGuard** | whole IP packet (L3) | UDP | Noise\_IK: X25519, ChaCha20-Poly1305, BLAKE2s |
 | **OpenVPN** | L3 (`tun`) or L2 (`tap`) | UDP / TCP 1194 | TLS control channel + symmetric data channel |
 | **TLS** | L7 application stream | TCP (DTLS: UDP) | TLS handshake, X.509 |
 | **SSH** | L7 (shell, SFTP) + L4 (port forwarding, SOCKS) | TCP 22 | SSH KEX (ECDH) + host keys |
+
+<style>
+table { font-size: 0.7em; }
+table td { padding: 0.2em 0.4em; }
+</style>
 
 ---
 
