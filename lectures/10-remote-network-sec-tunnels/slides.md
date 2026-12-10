@@ -16,7 +16,7 @@ src: ../_shared/intro.md#1
 ---
 layout: cover
 title: "Lecture 10: Remote Network Security, Tunnels"
-subtitle: "IPSec, TLS/SSH, OpenVPN, WireGuard"
+subtitle: "IPsec, TLS/SSH, OpenVPN, WireGuard"
 ---
 
 ::default::
@@ -29,10 +29,12 @@ Welcome students; today: how to securely connect to remote networks.
 
 # Content
 
-- IPSec
+- IPsec
 - TLS / SSH
 - OpenVPN / WireGuard
 
+---
+layout: two-cols
 ---
 
 # VPN topologies
@@ -53,46 +55,46 @@ Welcome students; today: how to securely connect to remote networks.
 
 # OSI layer encapsulation
 
-- **L2** — L2TP
-- **L3** — IPSec
-- **L6-7** — TLS, SSH, OpenVPN, WireGuard etc.
+- **L2** — L2TP (carried over UDP, but tunnels Ethernet/PPP frames)
+- **L3** — IPsec, WireGuard
+- **L4-7** — TLS, SSH, OpenVPN (its TLS control channel)
 
 ---
 layout: section
 ---
 
-# IP Security (IPSec)
+# IP Security (IPsec)
 
 ---
 
-# IPSec RFCs
+# IPsec RFCs
 
-- IPSec is an **IETF standard**
+- IPsec is an **IETF standard**
 - Collection of open standards that describe how to secure IP packets
 - **RFC 4301** — Generic architecture
   - Defines **Security Associations (SAs)**, placeholders for **AH** and **ESP**
 - **RFC 4302** — IP **AH** definition
 - **RFC 4303** — IP **ESP** definition
 - **RFC 7296** — Internet Key Exchange Protocol Version 2 (**IKEv2**)
-- **RFC 4305 & RFC 4835** — Cryptographic algorithms
+- **RFC 4835** — Cryptographic algorithms (obsoletes RFC 4305)
 
 ---
 
-# IPSec architecture
+# IPsec architecture
 
 - Relies on existing algorithms to provide:
   - Data **confidentiality & integrity**
   - **Authentication**
   - Secure **key exchange** (freshness, forward secrecy)
 - Can be used **peer-2-peer** (transport) or **gateway-2-gateway** (tunnel)
-- Zero Trust Networks
+- Building block for **Zero Trust** network segmentation
 
 ---
 
-# IPSec — cryptographic blocks
+# IPsec — cryptographic blocks
 
 - Algorithms that provide **confidentiality** (encryption):
-  - Examples: DES, 3DES, AES, SEAL
+  - Examples: DES, 3DES, AES, SEAL (DES/3DES are **deprecated**)
 - Algorithms that ensure **integrity**:
   - Examples: HMAC (MD5/SHA)
 - …or both: **AES-GCM**, **ChaCha20-Poly1305** etc.
@@ -117,9 +119,9 @@ layout: section
 
 # Packet processing — outbound
 
-- When a packet **leaves** the node we have to decide if IPSec should be applied
-- **Security Policy Database (SPD)** — set of rules defining what traffic should be processed by IPSec
-- A Security Policy identifies the traffic using a **selector** (e.g. ACL), defines an **action** (e.g. protect with AH) and creates an **SPI** to link it
+- When a packet **leaves** the node we have to decide if IPsec should be applied
+- **Security Policy Database (SPD)** — set of rules defining what traffic should be processed by IPsec
+- A Security Policy identifies the traffic using a **selector** (e.g. ACL), defines an **action** (e.g. protect with AH) and points to the **SA** (SPI) that implements it
 
 ```
 Application -> SPD -> Match Policy -> Locate/Create SA -> Apply IPsec -> Transmit
@@ -132,22 +134,23 @@ Application -> SPD -> Match Policy -> Locate/Create SA -> Apply IPsec -> Transmi
 - **SPI** = 32-bit value used to uniquely identify each SA
 - SPIs are assigned to each SA during the IKE phase
 - When a packet **arrives** we look in the header (AH or ESP) for the SPI and process the packet using the keys in the **SAD**
-- !!! After decryption the packet is checked against the **SPD** to see if the policy is applied (e.g. ACL)
+- The **anti-replay window** is checked using the sequence number
+- After decryption the (inner) packet is matched against the **SPD** to verify the policy was applied (e.g. ACL)
 
 ```
-Receive Packet -> Check SPI in SAD -> Decrypt/Authenticate -> check SPD -> Forward/Drop
+Receive Packet -> Check SPI in SAD -> Anti-replay -> Decrypt/Authenticate -> Check SPD -> Forward/Drop
 ```
 
 ---
 layout: two-cols
 ---
 
-# IPSec AH
+# IPsec AH
 
 - **RFC 4302** — IP Authentication Header
 - IP protocol field **51**
 - Provides **IP header and data integrity and authentication**
-- Some fields are **not** protected because they need to be changed in traffic (e.g. TOS, flags, frag offset, TTL, header checksum)
+- Some *mutable* fields are **zeroed before hashing** and not protected (e.g. TOS/DSCP, flags, frag offset, TTL, header checksum, IP options)
 - Uses a **Message Authentication Code** for integrity
 - **Not working with NAT/PAT**
 
@@ -161,10 +164,10 @@ layout: two-cols
 layout: two-cols
 ---
 
-# IPSec ESP
+# IPsec ESP
 
 - **RFC 4303** — IP Encapsulating Security Payload
-- IP protocol field **51**
+- IP protocol field **50**
 - Provides **Data Confidentiality, Integrity, Authenticity or none**
 
 ::right::
@@ -175,34 +178,35 @@ layout: two-cols
 
 ---
 
-# IPSec Tunnel vs Transport
+# IPsec Tunnel vs Transport
 
 - **Transport** mode is usually used between **2 hosts**
-- **Tunnel** mode is usually the 'to go' solution between **gateways**
+- **Tunnel** mode is usually the go-to solution between **gateways**
 
 ---
 
-# IPSec mode storage
+# IPsec mode storage
 
 - **SPD** stores what mode to apply (transport vs tunnel)
 - **SAD** stores how to apply the mode (crypto blocks to be used)
 
 | Selector | Action | Mode | Protocol | Tunnel Endpoints |
 | -------- | ------ | ---- | -------- | ---------------- |
-| Src: 192.168.1.0/24 | PROTECT/ALLOW/DISCARD | Tunnel | ESP | Local: 1.168.1.1 |
-| Dst: 10.0.0.0/24 | | | | Remote: 203.0.113.1 |
+| Src: 192.168.1.0/24 → Dst: 10.0.0.0/24 | PROTECT/ALLOW/DISCARD | Tunnel | ESP | Local: 192.168.1.1<br/>Remote: 203.0.113.1 |
 
 | SPI | Mode | Protocol | Encryption | Integrity | Local Endpoint | Remote Endpoint |
 | --- | ---- | -------- | ---------- | --------- | -------------- | --------------- |
-| 1232143242 | Tunnel | ESP | AES-256 + Key | MAC-SHA2-256 + Key | 1.168.1.1 | 203.0.113.1 |
+| 0x48a1b2c3 | Tunnel | ESP | AES-256 + Key | HMAC-SHA2-256 + Key | 192.168.1.1 | 203.0.113.1 |
 
 ---
 
 # Internet Key Exchange v2 (IKEv2)
 
-- Someone needs to provide keys to IPSec — **ISAKMP**
-- Pre-shared keys, IKE, Kerberized Internet Key Exchange (**KINK**)
-- **IKE:** negotiate, establish and manage SAs (
+- Someone needs to negotiate and provide keys to IPsec
+- Historical keying frameworks: **ISAKMP** + Oakley (RFC 2408/2409) → **IKEv1**
+- ...and **KINK** — Kerberized Internet **Negotiation of Keys** (RFC 4430)
+- **IKEv2** (RFC 7296) — current standard, no ISAKMP, no Oakley
+  - Negotiates, establishes and manages SAs
   - SA = peer IP + enc/auth parameters & keys!
   - Allows choosing of crypto blocks to be used (usually first round)
   - Provides keys to be used
@@ -212,17 +216,16 @@ layout: two-cols
 
 ---
 
-# IKEv2 — two phases
+# IKEv2 — exchanges
 
-- **Phase 1** = IKE SA (control channel)
-  - **IKE\_SA\_INIT**
-  - 2 modes of operation: **main** / **aggressive** mode
-- **Phase 2** (over IKE\_SA) = IPSec SA → data channels
-  - **IKE\_AUTH / IPSEC\_CHILD\_SA**
-  - **Quick mode**
+- **Initial exchange** (unauthenticated, 2 messages)
+  - **IKE\_SA\_INIT** → **IKE\_SA\_INIT** response
+  - Agrees on crypto suites, exchanges DH public values and nonces
+- **IKE\_AUTH** (over the new IKE SA) = control channel
+  - Authenticates the peers, creates the first IPsec SA
 - Subsequent exchanges (using IKE\_SA):
-  - **CREATE\_CHILD\_SA**
-  - **INFORMATIONAL** for SA management (delete, update, etc.)
+  - **CREATE\_CHILD\_SA** — additional / rekeyed IPsec SAs (data channels)
+  - **INFORMATIONAL** for SA management (delete, notify, DPD, etc.)
 
 ---
 
@@ -231,13 +234,13 @@ layout: two-cols
 <v-clicks>
 
 - Hi, what crypto blocks can we use? *(IKE\_SA\_INIT)*
-- What about this crypto blocks? *(IKE\_SA\_INIT)*
-- Here are my DH A params *(IKE\_SA\_INIT)*
-- Cool, here are mine DH B *(IKE\_SA\_INIT)*
+- What about these crypto blocks? *(IKE\_SA\_INIT)*
+- Here is my DH public value A *(IKE\_SA\_INIT)*
+- Cool, here is my DH public value B *(IKE\_SA\_INIT)*
 - Here is a proof that I am Alice — {Alice} K' *(IKE\_AUTH)*
 - Here is a proof that I am Bob — {Bob} K' *(IKE\_AUTH)*
-- Here is what traffic I want to encrypt and how *(IPSEC\_CHILD\_SA)*
-- Cool, let's generate a new key to encrypt that traffic *(IPSEC\_CHILD\_SA)*
+- Here is what traffic I want to encrypt and how *(CREATE\_CHILD\_SA)*
+- Cool, let's generate a new key to encrypt that traffic *(CREATE\_CHILD\_SA)*
 
 </v-clicks>
 
@@ -249,20 +252,21 @@ layout: two-cols
 - **NAT(PAT)** overwrites the layer 3 and 4 addresses and port numbers
 - How do you solve this?
 - Solution: **NAT-T** (NAT-Traversal or NAT-Transparency)
-  - In IKE Phase 1, an **unencrypted but hashed** message is sent
-  - At destination, if the hashes do not match, there is a **NAT router in between**
-- NAT-T **encapsulates everything (including ESP) in an UDP header**
-- There is also a **TCP variant** available when connection state tracking is required
-  - E.g., if an IPS/IDS device is present
+  - IKE runs on **UDP 500**; NAT-T moves it to **UDP 4500** (a 4-byte non-ESP marker separates IKE from ESP)
+  - In IKE Phase 1, each peer sends **NAT\_DETECTION\_SOURCE\_IP / NAT\_DETECTION\_DESTINATION\_IP** notify payloads — hashes of its own view of IP address + port
+  - Each side compares with a locally computed hash → a mismatch means a **NAT router in between**
+- NAT-T **encapsulates ESP in a UDP header** (port 4500)
+- **RFC 8229** — IKE/ESP over **TCP**, for paths that only pass TCP
+  - E.g., if network policy / an IPS allows only TCP
 
 ---
 
 # L2F, PPTP, L2TP
 
 - **Why Layer 2?**
-  - To be in the same network / broadcast domain ofc (e.g., TVs / printers / sound systems / IoT devices)!
+  - To be in the same network / broadcast domain (e.g., TVs / printers / sound systems / IoT devices)
 - **Cisco L2F + Microsoft PPTP** — encapsulate PPP packets
-  - Proprietary, auth & encryption easily broken
+  - Proprietary, auth & encryption easily broken (MPPE)
 - **L2TP** — no encryption, use with **IPsec**
   - Only PPP data frames!
 - **L2TPv3** — able to encapsulate Ethernet etc.
@@ -277,25 +281,28 @@ layout: section
 
 # L7 secure tunnel: SSL / TLS
 
-- Secure Socket Layer / Transport Layer Security
-- Developed by **Netscape**, now an IETF RFC (**TLS Jan '99**)
+- Secure Sockets Layer (Netscape) / Transport Layer Security (IETF successor)
+- Now an IETF standard (**RFC 2246**, TLS 1.0 — Jan '99; current: **TLS 1.3**, RFC 8446)
 - Used by most L7 protocols (HTTPS, SMTPS, IMAPS, databases etc.) — but **not SSH**!
 - Protocol for using one or two public/private keys (optionals):
   - to authenticate a server to a client
   - and by requiring a client key to authenticate the client to the server
 - Establish a **shared symmetric key** (the session key)
 - Provides **authentication, message integrity and confidentiality**
-- Target of numerous attacks [10] [11]
+- Target of numerous attacks (downgrade, POODLE, CRIME, BEAST — see below)
 
 ---
 
 # TLS architecture
 
 - Used to protect communication in a **client-server** scenario
-- Layers of TLS:
-  - **Record layer** — encrypts and hashes data
-  - **Handshake layer** — chooses crypto blocks and authenticates peers
-  - **Alert layer** — protocol management
+- TLS components:
+  - **Record layer** — encrypts and authenticates data
+  - **Handshake protocol** — chooses crypto blocks and authenticates peers
+  - **Alert protocol** — protocol management (errors, closure)
+  - **ChangeCipherSpec** — switch to the newly negotiated keys
+
+<!-- all four are content types carried by the record layer -->
 
 ---
 
@@ -304,7 +311,7 @@ layout: section
 <v-clicks>
 
 - Hi, what crypto blocks can we use? *(ClientHello)*
-- What about this crypto blocks? *(ServerHello)*
+- What about these crypto blocks? *(ServerHello)*
 - Let's create a key for encryption using DH *(Server Key Exchange)*
 - Btw here is my certificate *(ServerCertificate)*
 - OK, if you want I can also authenticate using a certificate *(Client Auth)*
@@ -317,7 +324,7 @@ layout: section
 # TLS Record layer
 
 - Used to **fragment** data if required
-- **Compression is now deprecated** due to the **CRIME** attack
+- **Compression is now deprecated** due to the **CRIME** attack (removed in TLS 1.3)
 - Uses negotiated algorithms to encrypt and hash data
 
 ---
@@ -326,8 +333,10 @@ layout: two-cols
 
 # TLS downgrade attack
 
-- **TLS 1.3** introduces a **downgrade sentinel value** (configurable by the client) that tells the server it should select TLS 1.3
-- The sentinel value has to be protected using hashes
+- **TLS 1.3** introduces a **downgrade sentinel**: when a server that supports 1.3 falls back to 1.2/1.1, it sets the last 8 bytes of `ServerHello.random` to `DOWNGRD\x01` / `DOWNGRD\x00`
+- The **client** checks this value — if it offered 1.3 and sees the sentinel, the handshake was tampered with
+- It is covered by the **handshake transcript hash**, so it cannot be forged by a MITM
+- The picture shows the classic **POODLE** variant: a MITM strips 1.2/1.1 from the ClientHello until the client falls back to SSL 3.0
 
 [acunetix.com — TLS vulnerabilities (final part)](https://www.acunetix.com/blog/articles/tls-vulnerabilities-attacks-final-part/)
 
@@ -335,6 +344,7 @@ layout: two-cols
 
 <div class="img-col">
 <img src="./images/tls_downgrade_poodle_attack.png" />
+<em>POODLE — MITM forces SSL 3.0 fallback</em>
 </div>
 
 ---
@@ -345,6 +355,7 @@ layout: two-cols
 
 - **Compression Ratio Info-leak Made Easy**
 - Compression algorithm replaces repeated byte sequences with a pointer to the first instance of that sequence (so the attacker adds **one character at a time**)
+- Requires the attacker to inject its guess into the *same* compression context (e.g. a cookie + the request body)
 
 [acunetix.com](https://www.acunetix.com/blog/articles/tls-vulnerabilities-attacks-final-part/)
 
@@ -367,7 +378,7 @@ layout: two-cols
 
 # SSH architecture
 
-- Used for **secure remote access** + **SFTP** + ??
+- Used for **secure remote access** + **SFTP** + port forwarding
 - Protocols:
   - **RFC 4251** — SSH Protocol Architecture
   - **RFC 4253** — SSH Transport Layer Protocol — **NOT TLS, has its own protocol!**
@@ -389,7 +400,7 @@ layout: two-cols
 <v-clicks>
 
 - Hi, who are you? — to get the banner *(Transport Layer)*
-- What about this crypto blocks? *(Transport Layer)*
+- What about these crypto blocks? *(Transport Layer)*
 - Here is my public key *(Transport Layer)*
 - All good, let's use DH to create a key and a session ID *(Transport Layer)*
 - Oh, btw I want to authenticate, how can I do that? *(User Authentication Protocol)*
@@ -422,6 +433,9 @@ layout: two-cols
 
 **TCP/UDP tunnel, transported over HTTP, secured via SSH** :)
 
+- Useful when only HTTP(S) egress is allowed (proxies, captive portals)
+
+[github.com/jpillora/chisel](https://github.com/jpillora/chisel)
 [ssh.com — SSH tunneling example](https://www.ssh.com/academy/ssh/tunneling-example)
 
 ::right::
@@ -441,7 +455,8 @@ layout: section
 # OpenVPN
 
 - Easy to set up!
-- Encapsulated at **L7**, uses **TLS** for encryption (OpenSSL)
+- A userspace process over **UDP/TCP 1194**, not tied to the OS kernel
+- Uses **TLS** (OpenSSL) for its **control channel**; data packets use OpenVPN's own framing with the negotiated cipher
 - Authentication: pre-shared keys / user & password / certificates
 - Server/admin generates embedded **.ovpn file** containing client key + certificate, client imports it!
 - Mobile OS support (iOS + Android apps)
@@ -451,15 +466,16 @@ layout: section
 
 # WireGuard
 
-- **NOISE** protocol framework
+- **Noise** protocol framework (**Noise\_IK** handshake)
 - Modern & fast cryptographic algorithms:
-  - **Curve25519** for key exchange
-  - **ChaCha20** for symmetric encryption (Daniel J. Bernstein)
-  - **Poly1305** for message authentication codes (Bernstein++)
-- Somewhat easy to setup for Linux enthusiasts :D
+  - **X25519** (Curve25519) for key exchange
+  - **ChaCha20-Poly1305** for symmetric encryption + MAC (Daniel J. Bernstein)
+  - **BLAKE2s** for hashing, **HKDF** for key derivation
+- Key model: one static public key per peer; `AllowedIPs` is both the routing table and the ACL
+- Somewhat easy to set up for Linux enthusiasts :D
 - Very popular, mobile (Android & iOS) support!
-- Unfortunately, 'dinosaurs' (Cisco / Forti / PaloAlto) don't support it yet (maybe never …)
-- Encapsulation protocol over **UDP**, **L3 tunneling** only :(
+- Encapsulation over **UDP**, **L3 tunneling** only :(
+- Vendor support is improving — most firewall/NGFW vendors now have WireGuard interop, but proprietary IPsec/SSL VPN stacks are still the norm in enterprise
 
 ---
 
