@@ -34,34 +34,33 @@ Welcome students; today: how to securely connect to remote networks.
 - OpenVPN / WireGuard
 
 ---
-layout: two-cols
----
 
 # VPN topologies
 
-**● Remote-access VPNs:**
+- **Remote-access VPNs:**
+  - Remote users requiring access to a private networks
+  - VPN parameters are **dynamically negotiated**
+  - Can be established **on-demand**
+ 
+- **Site-to-site VPNs:**
+  - **Persistent** + remote connectivity between 2+ networks
+  - Usually configured between two network devices (routers/firewalls)
+  - Each end of the tunnel acts as a **gateway** for its networks
 
-- Remote users requiring access to a private network
-- The VPN parameters are **dynamically negotiated**
-- The tunnel can be established **only when required** (on-demand)
-
-**● Site-to-site VPNs:**
-
-- **Persistent** + remote connectivity between two (or more) networks
-- Usually configured between two network devices (routers/firewalls)
-- Each end of the tunnel acts as a **gateway** for its networks
-
-::right::
+---
 
 # OSI layer encapsulation
 
-- **L2** — L2TP (carried over UDP, but tunnels Ethernet/PPP frames)
-- **L3** — IPsec, WireGuard
-- **L4-7** — TLS, SSH, OpenVPN (its TLS control channel)
+- **What layer does the tunnel carry?**
+  - **L2** — L2TP, OpenVPN (`tap`)
+  - **L3** — IPsec, WireGuard, OpenVPN (`tun`)
+  - **L4/L7** — SSH port forwarding, TLS
+- **...and what does it ride on?** — usually UDP or TCP, sometimes IP directly (we'll see...)
 
 ---
 layout: section
 ---
+::right::
 
 # IP Security (IPsec)
 
@@ -94,7 +93,7 @@ layout: section
 # IPsec — cryptographic blocks
 
 - Algorithms that provide **confidentiality** (encryption):
-  - Examples: DES, 3DES, AES, SEAL (DES/3DES are **deprecated**)
+  - Examples: DES/3DES (deprecated), AES, SEAL
 - Algorithms that ensure **integrity**:
   - Examples: HMAC (MD5/SHA)
 - …or both: **AES-GCM**, **ChaCha20-Poly1305** etc.
@@ -121,7 +120,8 @@ layout: section
 
 - When a packet **leaves** the node we have to decide if IPsec should be applied
 - **Security Policy Database (SPD)** — set of rules defining what traffic should be processed by IPsec
-- A Security Policy identifies the traffic using a **selector** (e.g. ACL), defines an **action** (e.g. protect with AH) and points to the **SA** (SPI) that implements it
+- A Security Policy identifies the traffic using a **selector** (e.g. ACL), 
+  defines an **action** (e.g. protect with AH) and points to the **SA** (SPI) that implements it
 
 ```
 Application -> SPD -> Match Policy -> Locate/Create SA -> Apply IPsec -> Transmit
@@ -460,7 +460,7 @@ layout: section
 - Authentication: pre-shared keys / user & password / certificates
 - Server/admin generates embedded **.ovpn file** containing client key + certificate, client imports it!
 - Mobile OS support (iOS + Android apps)
-- May tunnel **L3 packets** or **L2 frames** (bridge tap)!
+- May tunnel **L3 packets** (`tun`) or **L2 frames** (`tap` / bridge)!
 
 ---
 
@@ -476,6 +476,22 @@ layout: section
 - Very popular, mobile (Android & iOS) support!
 - Encapsulation over **UDP**, **L3 tunneling** only :(
 - Vendor support is improving — most firewall/NGFW vendors now have WireGuard interop, but proprietary IPsec/SSL VPN stacks are still the norm in enterprise
+
+---
+
+# Recap — tunnels vs transport
+
+- "Layer 2 VPN" describes the **payload**, not what it rides on
+
+| Protocol | Tunnels (payload) | Rides on | Crypto / keying |
+| -------- | ----------------- | -------- | --------------- |
+| **L2TP** | L2 frames (PPP; Ethernet in v3) | UDP 1701 | none — pair with IPsec |
+| **IPsec — tunnel** | whole IP packet (L3) | IP proto **50** (ESP) / **51** (AH), + UDP 4500 with NAT-T | IKEv2 |
+| **IPsec — transport** | L4 segment (IP header kept) | IP proto 50 / 51 | IKEv2 |
+| **WireGuard** | whole IP packet (L3) | UDP | Noise\_IK: X25519, ChaCha20-Poly1305, BLAKE2s |
+| **OpenVPN** | L3 (`tun`) or L2 (`tap`) | UDP / TCP 1194 | TLS control channel + symmetric data channel |
+| **TLS** | L7 application stream | TCP (DTLS: UDP) | TLS handshake, X.509 |
+| **SSH** | L7 (shell, SFTP) + L4 (port forwarding, SOCKS) | TCP 22 | SSH KEX (ECDH) + host keys |
 
 ---
 
