@@ -66,198 +66,137 @@ layout: section
 
 ---
 
-# IPsec RFCs
+# IPsec
 
-- IPsec is an **IETF standard**
-- Collection of open standards that describe how to secure IP packets
-- **RFC 4301** — Generic architecture
-  - Defines **Security Associations (SAs)**, placeholders for **AH** and **ESP**
-- **RFC 4302** — IP **AH** definition
-- **RFC 4303** — IP **ESP** definition
-- **RFC 7296** — Internet Key Exchange Protocol Version 2 (**IKEv2**)
-- **RFC 4835** — Cryptographic algorithms (obsoletes RFC 4305)
+- Secures traffic at **L3**: encrypts +/ authenticates **IP packets**, transparent to applications
+- **Open IETF standard** - no single vendor, interop by design
+  - But the sheer number of parameters that must be matched makes configuration challenging
+- Reuses existing crypto (AES-GCM, HMAC, ECDH) - defines **no ciphers of its own**
+- Two modes: **transport** (host ↔ host) and **tunnel** (gateway ↔ gateway)
+- Building block for site-to-site / remote-access VPNs and **Zero Trust** segmentation
 
----
-
-# IPsec architecture
-
-- Relies on existing algorithms to provide:
-  - Data **confidentiality & integrity**
-  - **Authentication**
-  - Secure **key exchange** (freshness, forward secrecy)
-- Can be used **peer-2-peer** (transport) or **gateway-2-gateway** (tunnel)
-- Building block for **Zero Trust** network segmentation
-
----
-
-# IPsec — cryptographic blocks
-
-- Algorithms that provide **confidentiality** (encryption):
-  - Examples: DES/3DES (deprecated), AES, SEAL
-- Algorithms that ensure **integrity**:
-  - Examples: HMAC (MD5/SHA)
-- …or both: **AES-GCM**, **ChaCha20-Poly1305** etc.
-- Algorithms that define the **authentication** method:
-  - Examples: pre-shared keys (PSK) or digitally signed using RSA
-- The mechanism to securely communicate a **shared key**:
-  - Several DH (Diffie-Hellman) groups / **ECDH**
-
----
-
-# IPsec SA
-
-- A **security association (SA)** is a set of policy and key(s) used to protect information
-- Different SAs for **inbound** and **outbound** traffic
-- A security association is uniquely identified by a tuple:
-  - a **Security Parameter Index (SPI)**
-  - an **IP Destination Address**
-  - a security protocol (**AH** or **ESP**) identifier
-- The tuple is stored in the **Security association database (SAD)**
-
----
-
-# Packet processing — outbound
-
-- When a packet **leaves** the node we have to decide if IPsec should be applied
-- **Security Policy Database (SPD)** — set of rules defining what traffic should be processed by IPsec
-- A Security Policy identifies the traffic using a **selector** (e.g. ACL), 
-  defines an **action** (e.g. protect with AH) and points to the **SA** (SPI) that implements it
-
-```
-Application -> SPD -> Match Policy -> Locate/Create SA -> Apply IPsec -> Transmit
-```
-
----
-
-# Packet processing — inbound
-
-- **SPI** = 32-bit value used to uniquely identify each SA
-- SPIs are assigned to each SA during the IKE phase
-- When a packet **arrives** we look in the header (AH or ESP) for the SPI and process the packet using the keys in the **SAD**
-- The **anti-replay window** is checked using the sequence number
-- After decryption the (inner) packet is matched against the **SPD** to verify the policy was applied (e.g. ACL)
-
-```
-Receive Packet -> Check SPI in SAD -> Anti-replay -> Decrypt/Authenticate -> Check SPD -> Forward/Drop
-```
+<span class="text-md opacity-60">**RFCs**: 4301 (architecture) · 4302 (AH) · 4303 (ESP) · 7296 (IKEv2)</span>
 
 ---
 layout: two-cols
+class: cols-40-60
 ---
 
-# IPsec AH
+# AH vs ESP
 
-- **RFC 4302** — IP Authentication Header
-- IP protocol field **51**
-- Provides **IP header and data integrity and authentication**
-- Some *mutable* fields are **zeroed before hashing** and not protected (e.g. TOS/DSCP, flags, frag offset, TTL, header checksum, IP options)
-- Uses a **Message Authentication Code** for integrity
-- **Not working with NAT/PAT**
+**AH** - Authenticated Header<br>
+**ESP** - Encapsulating Security Payload
+
+|  | **AH** | **ESP** |
+| - | ------ | ------- |
+| IP protocol | **51** | **50** |
+| Confidentiality | ✗ | ✓ |
+| Integrity + auth | ✓ | ✓ |
+| Survives NAT? | ✗ | with NAT-T |
+
+- **AH** also includes the IP header (which is why NAT breaks)
+- **ESP** is what everyone actually deploys
 
 ::right::
 
 <div class="img-col">
-<img src="./images/ipsec_ah_header_format.png" />
+<img src="./images/ipsec_ah_header_format.svg" style="width: 22em;" />
+<em>AH - integrity + authentication only</em>
+<img src="./images/ipsec_esp_packet_format.svg" style="width: 22em;" />
+<em>ESP - payload encrypted, packet authenticated</em>
 </div>
+
+<style>
+table { font-size: 0.85em; margin: 1em 0; }
+</style>
 
 ---
 layout: two-cols
+class: cols-40-60
 ---
 
-# IPsec ESP
+# Tunnel vs transport mode
 
-- **RFC 4303** — IP Encapsulating Security Payload
-- IP protocol field **50**
-- Provides **Data Confidentiality, Integrity, Authenticity or none**
+- **Transport** — host ↔ host: only the L4 payload is encrypted
+- **Tunnel** — gateway ↔ gateway: the **whole original packet** is encapsulated
+- Tunnel is the go-to for VPNs, transport for host-to-host IPsec
 
 ::right::
 
 <div class="img-col">
-<img src="./images/ipsec_esp_packet_format.png" />
+<img src="./images/ipsec_modes.svg" />
 </div>
 
 ---
 
-# IPsec Tunnel vs Transport
+# Security Associations (SAs)
 
-- **Transport** mode is usually used between **2 hosts**
-- **Tunnel** mode is usually the go-to solution between **gateways**
+- An **SA** = the parameters + keys protecting **one direction** of **one protocol**
+- Identified by a tuple: **SPI** (Security Parameters Index) + destination IP + protocol (AH/ESP)
+- **SPD**: *what* to protect (selectors: src/dst, ports) and in which mode
+  - e.g., `ip xfrm policy` on Linux
+- **SAD**: *how*: SPI → keys, algorithms, sequence numbers
+  - e.g., `ip xfrm state` (same ^)
+- SAs are either configured manually or established by **IKE**
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.6}
+flowchart TD
+  subgraph inb["Inbound"]
+    direction LR
+    i1["ESP"] --> i2["SAD<br/><em>SPI</em>"] --> i3["SPD<br/><em>check</em>"]
+  end
+  subgraph out["Outbound"]
+    direction LR
+    o1["SPD<br/><em>what</em>"] --> o2["SAD<br/><em>how</em>"] --> o3["ESP"]
+  end
+```
+
+</div>
+
+---
+layout: two-cols
+class: cols-65-35
+---
+
+# IKEv2 - negotiating the SAs
+
+- **Internet Key Exchange**, v2
+- **IKE\_SA\_INIT** creates the **SA** (control channel):
+  * _crypto suites, DH values, nonces_
+- **IKE\_AUTH** authenticates the peers
+  * creates the first **child SA** (data channel)
+  * PSK / certificates / EAP, **ephemeral DH** -> perfect forward secrecy
+- **CREATE\_CHILD\_SA** / **INFORMATIONAL**
+  * rekey, delete, detect dead peers
+
+::right::
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.6}
+sequenceDiagram
+  participant I as Initiator
+  participant R as Responder
+  I->>R: IKE_SA_INIT
+  R->>I: IKE_SA_INIT
+  I->>R: IKE_AUTH
+  R->>I: IKE_AUTH
+  I->>R: CREATE_CHILD_SA
+```
+
+</div>
 
 ---
 
-# IPsec mode storage
+# IPsec in practice
 
-- **SPD** stores what mode to apply (transport vs tunnel)
-- **SAD** stores how to apply the mode (crypto blocks to be used)
-
-| Selector | Action | Mode | Protocol | Tunnel Endpoints |
-| -------- | ------ | ---- | -------- | ---------------- |
-| Src: 192.168.1.0/24 → Dst: 10.0.0.0/24 | PROTECT/ALLOW/DISCARD | Tunnel | ESP | Local: 192.168.1.1<br/>Remote: 203.0.113.1 |
-
-| SPI | Mode | Protocol | Encryption | Integrity | Local Endpoint | Remote Endpoint |
-| --- | ---- | -------- | ---------- | --------- | -------------- | --------------- |
-| 0x48a1b2c3 | Tunnel | ESP | AES-256 + Key | HMAC-SHA2-256 + Key | 192.168.1.1 | 203.0.113.1 |
-
----
-
-# Internet Key Exchange v2 (IKEv2)
-
-- Someone needs to negotiate and provide keys to IPsec
-- Historical keying frameworks: **ISAKMP** + Oakley (RFC 2408/2409) → **IKEv1**
-- ...and **KINK** — Kerberized Internet **Negotiation of Keys** (RFC 4430)
-- **IKEv2** (RFC 7296) — current standard, no ISAKMP, no Oakley
-  - Negotiates, establishes and manages SAs
-  - SA = peer IP + enc/auth parameters & keys!
-  - Allows choosing of crypto blocks to be used (usually first round)
-  - Provides keys to be used
-  - Based on **ephemeral Diffie-Hellman** algorithms
-- **Authenticate peers:**
-  - Via **pre-shared keys (PSK)**, **digital certificates (RSA)** or **EAP**
-
----
-
-# IKEv2 — exchanges
-
-- **Initial exchange** (unauthenticated, 2 messages)
-  - **IKE\_SA\_INIT** → **IKE\_SA\_INIT** response
-  - Agrees on crypto suites, exchanges DH public values and nonces
-- **IKE\_AUTH** (over the new IKE SA) = control channel
-  - Authenticates the peers, creates the first IPsec SA
-- Subsequent exchanges (using IKE\_SA):
-  - **CREATE\_CHILD\_SA** — additional / rekeyed IPsec SAs (data channels)
-  - **INFORMATIONAL** for SA management (delete, notify, DPD, etc.)
-
----
-
-# IKEv2 — the conversation
-
-<v-clicks>
-
-- Hi, what crypto blocks can we use? *(IKE\_SA\_INIT)*
-- What about these crypto blocks? *(IKE\_SA\_INIT)*
-- Here is my DH public value A *(IKE\_SA\_INIT)*
-- Cool, here is my DH public value B *(IKE\_SA\_INIT)*
-- Here is a proof that I am Alice — {Alice} K' *(IKE\_AUTH)*
-- Here is a proof that I am Bob — {Bob} K' *(IKE\_AUTH)*
-- Here is what traffic I want to encrypt and how *(CREATE\_CHILD\_SA)*
-- Cool, let's generate a new key to encrypt that traffic *(CREATE\_CHILD\_SA)*
-
-</v-clicks>
-
----
-
-# The NAT problem
-
-- **AH** hashes the IP header and the TCP header and expects them to remain unaltered
-- **NAT(PAT)** overwrites the layer 3 and 4 addresses and port numbers
-- How do you solve this?
-- Solution: **NAT-T** (NAT-Traversal or NAT-Transparency)
-  - IKE runs on **UDP 500**; NAT-T moves it to **UDP 4500** (a 4-byte non-ESP marker separates IKE from ESP)
-  - In IKE Phase 1, each peer sends **NAT\_DETECTION\_SOURCE\_IP / NAT\_DETECTION\_DESTINATION\_IP** notify payloads — hashes of its own view of IP address + port
-  - Each side compares with a locally computed hash → a mismatch means a **NAT router in between**
-- NAT-T **encapsulates ESP in a UDP header** (port 4500)
-- **RFC 8229** — IKE/ESP over **TCP**, for paths that only pass TCP
-  - E.g., if network policy / an IPS allows only TCP
+- **NAT** rewrites addresses/ports - AH's IP-header hash no longer matches => ESP breaks too
+  - **NAT-T**: IKE starts on **UDP 500**, then everything moves to **UDP 4500** (4-byte non-ESP marker)
+  - NAT is detected in IKE via **hashed NAT\_DETECTION\_SOURCE/DESTINATION\_IP** payloads
+- Overhead (ESP ≈ 50-73 B) -> **MTU / MSS clamping**
+- **RFC 8229** - fallback over TCP where only TCP passes
 
 ---
 
