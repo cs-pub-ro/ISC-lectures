@@ -1,0 +1,15 @@
+<!-- SSH architecture: channels multiplexed over one transport connection -->
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="230" viewBox="0 0 470 230" font-family="Helvetica, Arial, sans-serif" role="img">
+<rect width="470" height="230" fill="#fff"/>
+<rect x="72.0" y="14" width="108.0" height="34" fill="#fff" stroke="#000" stroke-width="2"/><text x="126.0" y="35.0" font-size="11" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">shell</text>
+<rect x="200.0" y="14" width="108.0" height="34" fill="#fff" stroke="#000" stroke-width="2"/><text x="254.0" y="35.0" font-size="11" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">sftp</text>
+<rect x="328.0" y="14" width="128.0" height="34" fill="#fff" stroke="#000" stroke-width="2"/><text x="392.0" y="35.0" font-size="11" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">port forwarding</text>
+<line x1="126.0" y1="48" x2="126.0" y2="70" stroke="#000" stroke-width="1.5"/><path d="M122.0,69 L126.0,76 L130.0,69" fill="none" stroke="#000" stroke-width="1.5"/>
+<line x1="254.0" y1="48" x2="254.0" y2="70" stroke="#000" stroke-width="1.5"/><path d="M250.0,69 L254.0,76 L258.0,69" fill="none" stroke="#000" stroke-width="1.5"/>
+<line x1="392.0" y1="48" x2="392.0" y2="70" stroke="#000" stroke-width="1.5"/><path d="M388.0,69 L392.0,76 L396.0,69" fill="none" stroke="#000" stroke-width="1.5"/>
+<rect x="66" y="76" width="396" height="38" fill="#E3EFF2" stroke="#000" stroke-width="2"/><text x="264.0" y="99.0" font-size="11" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">SSH Connection — channels, windows</text>
+<rect x="66" y="114" width="396" height="38" fill="#fff" stroke="#000" stroke-width="2"/><text x="264.0" y="137.0" font-size="11" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">User Authentication</text>
+<rect x="66" y="152" width="396" height="38" fill="#fff" stroke="#000" stroke-width="2"/><text x="264.0" y="175.0" font-size="11" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Transport — KEX, ciphers, MAC</text>
+<rect x="66" y="190" width="396" height="32" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="5 4"/><text x="264.0" y="210.0" font-size="10" fill="#555" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" font-style="italic">TCP — a single connection</text>
+<g class="bracket"><line x1="44" y1="76" x2="44" y2="190" stroke="#000" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M40,83 L44,76 L48,83" fill="none" stroke="#000" stroke-width="1.5"/><path d="M40,183 L44,190 L48,183" fill="none" stroke="#000" stroke-width="1.5"/><text transform="translate(38,133.0) rotate(-90)" font-size="10" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">SSH</text></g>
+</svg>

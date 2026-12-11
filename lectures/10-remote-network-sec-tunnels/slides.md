@@ -355,7 +355,8 @@ layout: two-cols
 ::right::
 
 <div class="img-col">
-<img src="./images/tunnel_port_forwarding_icon.png" />
+<img src="./images/ssh_architecture.svg" />
+<em>many channels, one connection</em>
 </div>
 
 ---
@@ -391,6 +392,31 @@ layout: two-cols
 </v-clicks>
 
 ---
+
+# SSH — port forwarding
+
+- **Local** (`-L`) — *you* listen, the **server** connects to the destination
+- **Remote** (`-R`) — the **server** listens, *you* connect (works through NAT/firewall)
+- **Dynamic** (`-D`) — SOCKS proxy on your side; the application picks the destination
+- **Jump** (`-J` / `ProxyJump`) — chain through a bastion host
+
+<div class="img-col">
+
+```mermaid {theme: 'isc-cartoon', scale: 0.62}
+flowchart LR
+  subgraph R["-R  remote"]
+    direction LR
+    r1["ssh server<br/><em>listens :P</em>"] --> r2["ssh client"] --> r3["target :P<br/><em>behind you</em>"]
+  end
+  subgraph L["-L  local"]
+    direction LR
+    l1["app"] --> l2["localhost :P<br/><em>ssh client</em>"] --> l3["ssh server"] --> l4["target :P"]
+  end
+```
+
+</div>
+
+---
 layout: two-cols
 ---
 
@@ -399,14 +425,15 @@ layout: two-cols
 **TCP/UDP tunnel, transported over HTTP, secured via SSH** :)
 
 - Useful when only HTTP(S) egress is allowed (proxies, captive portals)
+  * _Clients can create multiple tunnel endpoints over one TCP connection_
+  * _Clients can optionally pass through SOCKS or HTTP CONNECT proxies_
 
-[github.com/jpillora/chisel](https://github.com/jpillora/chisel)
-[ssh.com — SSH tunneling example](https://www.ssh.com/academy/ssh/tunneling-example)
 
 ::right::
 
 <div class="img-col">
 <img src="./images/chisel_architecture.png" />
+<em><a href="https://github.com/jpillora/chisel">github.com/jpillora/chisel</a></em>
 </div>
 
 ---
@@ -441,6 +468,24 @@ layout: section
 - Very popular, mobile (Android & iOS) support!
 - Encapsulation over **UDP**, **L3 tunneling** only :(
 - Vendor support is improving — most firewall/NGFW vendors now have WireGuard interop, but proprietary IPsec/SSL VPN stacks are still the norm in enterprise
+
+---
+
+# IPsec vs OpenVPN vs WireGuard
+
+|  | **IPsec** | **OpenVPN** | **WireGuard** |
+| - | --------- | ----------- | ------------- |
+| Payload | L3 | L2 (`tap`) or L3 (`tun`) | L3 |
+| Transport | IP 50/51, UDP 4500 | UDP / TCP 1194 | UDP |
+| Keying | IKEv2 — PSK, certs, EAP | TLS — certs, PSK, user/pass | Noise\_IK — static keys |
+| Where it runs | kernel (XFRM) or hardware | userspace | kernel, ~4k LoC |
+| Setup effort | high (SAs, policy, IKE) | medium (`.ovpn` bundle) | low (keys + `AllowedIPs`) |
+| Best for | site-to-site, interop | legacy, TCP-only nets, granular auth | speed, mobile, simple mesh |
+
+<style>
+table { font-size: 0.72em; }
+table td { padding: 0.2em 0.4em; }
+</style>
 
 ---
 
@@ -487,6 +532,16 @@ layout: two-cols
 <div class="img-col">
 <img src="./images/cloudflare_tunnel_flow.png" />
 </div>
+
+---
+
+# What a VPN does *not* protect
+
+- **The endpoints** — a VPN secures the path, not your (possibly compromised) device
+- **A malicious exit node** — it terminates the tunnel and sees plaintext (commercial VPNs!)
+- **DNS leaks** — queries sent outside the tunnel reveal what you visit
+- **Split tunneling** — some traffic deliberately bypasses the VPN (policy tradeoff)
+- **Metadata** — who talks to whom, when, how much (and SNI, unless ECH is used)
 
 ---
 layout: end
