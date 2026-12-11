@@ -1,0 +1,25 @@
+<!-- Ingress tunnel: cloudflared dials out, requests come back inside that connection -->
+<svg xmlns="http://www.w3.org/2000/svg" width="798" height="130" viewBox="0 0 798 130" font-family="Helvetica, Arial, sans-serif" role="img">
+<rect width="798" height="130" fill="#fff"/>
+<rect x="8" y="46" width="96" height="58" rx="8" ry="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="56.0" y="79.0" font-size="12" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">browser</text>
+<rect x="196" y="46" width="184" height="58" rx="8" ry="8" fill="#E3EFF2" stroke="#000" stroke-width="2"/>
+<text x="288.0" y="73.0" font-size="12" fill="#111" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Cloudflare edge</text>
+<text x="288.0" y="89.0" font-size="10" fill="#555" font-family="Helvetica, Arial, sans-serif" font-style="italic" text-anchor="middle">hostname → tunnel</text>
+<rect x="470" y="46" width="120" height="58" rx="8" ry="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="530.0" y="79.0" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">cloudflared</text>
+<rect x="680" y="46" width="110" height="58" rx="8" ry="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="735.0" y="79.0" font-size="12" fill="#111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">service :8080</text>
+<line x1="104" y1="75.0" x2="189" y2="75.0" stroke="#000" stroke-width="1.6"/>
+<path d="M188,71.0 L196,75.0 L188,79.0" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="150.0" y="69.0" font-size="10" fill="#000" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">HTTPS</text>
+<line x1="470" y1="64" x2="387" y2="64" stroke="#1E6B3A" stroke-width="1.6"/>
+<path d="M388,60 L380,64 L388,68" fill="none" stroke="#1E6B3A" stroke-width="1.6"/>
+<text x="425.0" y="58" font-size="10" fill="#1E6B3A" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">① outbound</text>
+<line x1="380" y1="88" x2="463" y2="88" stroke="#000" stroke-width="1.6"/>
+<path d="M462,84 L470,88 L462,92" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="425.0" y="101" font-size="10" fill="#000" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">② request</text>
+<line x1="590" y1="75.0" x2="673" y2="75.0" stroke="#000" stroke-width="1.6"/>
+<path d="M672,71.0 L680,75.0 L672,79.0" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="635.0" y="69.0" font-size="10" fill="#000" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">localhost</text>
+</svg>

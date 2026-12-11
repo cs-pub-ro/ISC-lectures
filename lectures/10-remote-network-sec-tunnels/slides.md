@@ -455,6 +455,36 @@ layout: section
 - May tunnel **L3 packets** (`tun`) or **L2 frames** (`tap` / bridge)!
 
 ---
+layout: two-cols
+class: cols-52-48
+---
+
+# OpenVPN — setup & clients
+
+- **requires PKI**: a private **CA** issues the server cert and **one cert per client**
+- Server verifies the **client certificate** → **mutual authentication**
+- The cert **CN identifies the user** (per-client config, fixed IP)
+- **tls-crypt / tls-auth**: HMAC on the control channel, unauthenticated handshakes are dropped (DoS)
+- Revocation = **CRL** or short expiry
+
+::right::
+
+<div style="padding: 1em; font-size: 0.9em;">
+
+```ini
+client
+remote vpn.example.com 1194 udp
+
+<ca>      … the CA certificate …
+<cert>    … client cert (CN=alice) …
+<key>     … client private key …
+<tls-crypt> … static HMAC key …
+```
+
+<em>one file — trust anchor, identity and endpoint in a single profile</em>
+</div>
+
+---
 
 # WireGuard
 
@@ -515,23 +545,26 @@ table td { padding: 0.2em 0.4em; }
 - **Cloud interconnection** for business networks
   - Connect servers in hybrid clouds
   - Google Cloud VPN, AWS VPN, Cloudflare Tunnel etc.
+  - Tailscale / Headscale etc. based on modern Wireguard!
 - **Ingress tunnels** (i.e., port forwarding)
   - Bypass NAT restrictions / hide IP / add firewall
   - Reverse SSH, Cloudflare Tunnel, ngrok, Pinggy.io etc.
 
 ---
-layout: two-cols
----
 
-# Example: Cloudflare
+# Cloudflare Tunnels
 
-[Cloudflare One — connect networks](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+- `cloudflared` creates tunnels by establishing an **outbound** connection to the Cloudflare edge servers (works behind CGNAT!)
+  - The CDN maps a **public hostname → tunnel → local port**; requests travel back **inside** that connection
+- **Access policies** (SSO, OTP) in front of the hostname → VPN-less **ZTNA**
+- Easy as: `cloudflared tunnel --url http://localhost:8080`
+- Caveat: the edge **terminates TLS** - the provider sees plaintext, same trust question as any exit node
 
-::right::
-
-<div class="img-col">
-<img src="./images/cloudflare_tunnel_flow.png" />
+<div class="img-col" style="margin-top: 0;">
+<img src="./images/cloudflared_tunnel.svg" />
 </div>
+
+<span class="text-sm opacity-60">[Cloudflare One — connect networks](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)</span>
 
 ---
 
