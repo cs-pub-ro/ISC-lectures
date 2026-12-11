@@ -37,6 +37,8 @@ Welcome students; today: how to securely connect to remote networks.
 
 # VPN topologies
 
+<v-clicks>
+
 - **Remote-access VPNs:**
   - Remote users requiring access to a private networks
   - VPN parameters are **dynamically negotiated**
@@ -46,6 +48,8 @@ Welcome students; today: how to securely connect to remote networks.
   - **Persistent** + remote connectivity between 2+ networks
   - Usually configured between two network devices (routers/firewalls)
   - Each end of the tunnel acts as a **gateway** for its networks
+
+</v-clicks>
 
 ---
 
@@ -71,9 +75,14 @@ layout: section
 - Secures traffic at **L3**: encrypts +/ authenticates **IP packets**, transparent to applications
 - **Open IETF standard** - no single vendor, interop by design
   - But the sheer number of parameters that must be matched makes configuration challenging
-- Reuses existing crypto (AES-GCM, HMAC, ECDH) - defines **no ciphers of its own**
+
+<v-clicks>
+
+- Reuses existing crypto (AES-GCM, HMAC, ECDH)
 - Two modes: **transport** (host ↔ host) and **tunnel** (gateway ↔ gateway)
 - Building block for site-to-site / remote-access VPNs and **Zero Trust** segmentation
+
+</v-clicks>
 
 <span class="text-md opacity-60">**RFCs**: 4301 (architecture) · 4302 (AH) · 4303 (ESP) · 7296 (IKEv2)</span>
 
@@ -84,8 +93,9 @@ class: cols-40-60
 
 # AH vs ESP
 
-**AH** - Authenticated Header<br>
-**ESP** - Encapsulating Security Payload
+<v-click><b>AH</b> - Authenticated Header</v-click><br />
+<v-click><b>ESP</b> - Encapsulating Security Payload</v-click>
+<v-click>
 
 |  | **AH** | **ESP** |
 | - | ------ | ------- |
@@ -97,13 +107,19 @@ class: cols-40-60
 - **AH** also includes the IP header (which is why NAT breaks)
 - **ESP** is what everyone actually deploys
 
+</v-click>
+
 ::right::
 
 <div class="img-col">
+<div v-click="1">
 <img src="./images/ipsec_ah_header_format.svg" style="width: 22em;" />
 <em>AH - integrity + authentication only</em>
+</div>
+<div v-click="2">
 <img src="./images/ipsec_esp_packet_format.svg" style="width: 22em;" />
 <em>ESP - payload encrypted, packet authenticated</em>
+</div>
 </div>
 
 <style>
@@ -131,6 +147,8 @@ class: cols-40-60
 
 # Security Associations (SAs)
 
+<v-clicks>
+
 - An **SA** = the parameters + keys protecting **one direction** of **one protocol**
 - Identified by a tuple: **SPI** (Security Parameters Index) + destination IP + protocol (AH/ESP)
 - **SPD**: *what* to protect (selectors: src/dst, ports) and in which mode
@@ -140,7 +158,8 @@ class: cols-40-60
   - plus **anti-replay window**, checked against each packet's sequence number!
 - SAs are either configured manually or established by **IKE**
 
-<div class="img-col">
+</v-clicks>
+<div class="img-col" v-click="4">
 
 ```mermaid {theme: 'isc-cartoon', scale: 0.6}
 flowchart TD
@@ -163,6 +182,8 @@ class: cols-65-35
 
 # IKEv2 - negotiating the SAs
 
+<v-clicks>
+
 - **Internet Key Exchange**, v2
 - **IKE\_SA\_INIT** creates the **SA** (control channel):
   * _crypto suites, DH values, nonces_
@@ -172,9 +193,11 @@ class: cols-65-35
 - **CREATE\_CHILD\_SA** / **INFORMATIONAL**
   * rekey, delete, detect dead peers
 
+</v-clicks>
+
 ::right::
 
-<div class="img-col">
+<div class="img-col" v-click="2">
 
 ```mermaid {theme: 'isc-cartoon', scale: 0.6}
 sequenceDiagram
@@ -201,15 +224,20 @@ sequenceDiagram
 
 ---
 
-# L2F, PPTP, L2TP
+# Layer 2 tunneling
 
-- **Why Layer 2?**
+- **Why L2?**
   - To be in the same network / broadcast domain (e.g., TVs / printers / sound systems / IoT devices)
+
+<v-clicks>
+
 - **Cisco L2F + Microsoft PPTP** — encapsulate PPP packets
   - Proprietary, auth & encryption easily broken (MPPE)
 - **L2TP** — no encryption, use with **IPsec**
   - Only PPP data frames!
 - **L2TPv3** — able to encapsulate Ethernet etc.
+
+</v-clicks>
 
 ---
 layout: section
@@ -221,6 +249,8 @@ layout: section
 
 # L7 secure tunnel: SSL / TLS
 
+<v-clicks>
+
 - **Secure Sockets Layer** (Netscape) / **Transport Layer Security** (IETF successor)
 - Now an IETF standard (**RFC 2246**, TLS 1.0 — Jan '99; current: **TLS 1.3**, RFC 8446)
 - Used by most L7 protocols (HTTPS, SMTPS, IMAPS, databases etc.) — but **not SSH**!
@@ -231,7 +261,7 @@ layout: section
 - Provides **authentication, message integrity and confidentiality**
 - Target of numerous attacks (downgrade, POODLE, CRIME, BEAST - some TBD)
 
----
+</v-clicks>
 
 ---
 
@@ -300,10 +330,10 @@ class: cols-60-40
 
 # TLS downgrade attack
 
-- **TLS 1.3** introduces a **downgrade sentinel**: when a server that supports 1.3 falls back to 1.2/1.1, it sets the last 8 bytes of `ServerHello.random` to `DOWNGRD\x01` / `DOWNGRD\x00`
-- The **client** checks this value — if it offered 1.3 and sees the sentinel, the handshake was tampered with
-- It is covered by the **handshake transcript hash**, so it cannot be forged by a MITM
 - classic **POODLE** variant: a MITM strips 1.2/1.1 from the ClientHello until the client falls back to SSL 3.0
+- **TLS 1.3** introduces a **downgrade sentinel**: when a server that supports 1.3 falls back to 1.2/1.1, it sets the last 8 bytes of `ServerHello.random` to `DOWNGRD\x01` / `DOWNGRD\x00`
+  * The **client** checks this value — if it offered 1.3 and sees the sentinel, the handshake was tampered with
+  * It is covered by the **handshake transcript hash**, so it cannot be forged by a MITM
 
 ::right::
 
@@ -446,6 +476,8 @@ layout: section
 
 # OpenVPN
 
+<v-clicks>
+
 - Easy to set up!
 - A userspace process over **UDP/TCP 1194**, not tied to the OS kernel
 - Uses **TLS** (OpenSSL) for its **control channel**; data packets use OpenVPN's own framing with the negotiated cipher
@@ -454,12 +486,16 @@ layout: section
 - Mobile OS support (iOS + Android apps)
 - May tunnel **L3 packets** (`tun`) or **L2 frames** (`tap` / bridge)!
 
+</v-clicks>
+
 ---
 layout: two-cols
 class: cols-52-48
 ---
 
-# OpenVPN — setup & clients
+# OpenVPN - setup & clients
+
+<v-clicks>
 
 - **requires PKI**: a private **CA** issues the server cert and **one cert per client**
 - Server verifies the **client certificate** → **mutual authentication**
@@ -467,9 +503,11 @@ class: cols-52-48
 - **tls-crypt / tls-auth**: HMAC on the control channel, unauthenticated handshakes are dropped (DoS)
 - Revocation = **CRL** or short expiry
 
+</v-clicks>
+
 ::right::
 
-<div style="padding: 1em; font-size: 0.9em;">
+<div v-click="1" style="padding: 1em; font-size: 0.9em;">
 
 ```ini
 client
@@ -488,6 +526,8 @@ remote vpn.example.com 1194 udp
 
 # WireGuard
 
+<v-clicks>
+
 - **Noise** protocol framework (**Noise\_IK** handshake)
 - Modern & fast cryptographic algorithms:
   - **X25519** (Curve25519) for key exchange
@@ -498,6 +538,8 @@ remote vpn.example.com 1194 udp
 - Very popular, mobile (Android & iOS) support!
 - Encapsulation over **UDP**, **L3 tunneling** only :(
 - Vendor support is improving — most firewall/NGFW vendors now have WireGuard interop, but proprietary IPsec/SSL VPN stacks are still the norm in enterprise
+
+</v-clicks>
 
 ---
 
@@ -540,6 +582,8 @@ table td { padding: 0.2em 0.4em; }
 
 # Cloud-based tunnel services
 
+<v-clicks>
+
 - **Commercial VPNs** (NordVPN, ProtonVPN, ExpressVPN etc.)
   - privacy / bypassing geo-blocking
 - **Cloud interconnection** for business networks
@@ -549,6 +593,8 @@ table td { padding: 0.2em 0.4em; }
 - **Ingress tunnels** (i.e., port forwarding)
   - Bypass NAT restrictions / hide IP / add firewall
   - Reverse SSH, Cloudflare Tunnel, ngrok, Pinggy.io etc.
+
+</v-clicks>
 
 ---
 
