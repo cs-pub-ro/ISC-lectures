@@ -568,6 +568,18 @@ table td { padding: 0.2em 0.4em; }
 
 ---
 
+# Anonymization: VPNs vs onion routing
+
+- A VPN **moves trust**, it does not remove it: one provider now sees **who you are and where you go**
+- **Tor** - onion routing over 3 hops (**guard → middle → exit**); each node learns only its neighbours
+- Cost: latency; the exit sees plaintext unless it is HTTPS; **traffic correlation** still works
+
+<div class="img-col">
+<img src="./images/anonymity_vpn_vs_tor.svg" />
+</div>
+
+---
+
 # What a VPN does *not* protect
 
 - **The endpoints** — a VPN secures the path, not your (possibly compromised) device
